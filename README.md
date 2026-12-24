@@ -12,7 +12,7 @@ Een snelle IPTV-app voor Samsung-tv's, met live tv, films en series.
 
 > **Er zitten geen zenders, films of series in deze app.** Je hebt een eigen IPTV-aanbieder nodig die je een serverlink, gebruikersnaam en wachtwoord geeft (Xtream Codes). Gebruik een aanbieder die de rechten heeft voor wat hij uitzendt.
 
-**[Download de nieuwste versie](../../releases/latest)** · **[Zo werkt de app](docs/handleiding.md)**
+**[Download de app](https://github.com/Sanderhoi/sneaky-peek/raw/main/download/SneakyPeek.wgt)** · **[Download alles als zip](https://github.com/Sanderhoi/sneaky-peek/raw/main/download/SneakyPeek.zip)** · **[Zo werkt de app](docs/handleiding.md)**
 
 ## Wat heb je nodig?
 
@@ -26,7 +26,7 @@ De app staat niet in de Samsung-winkel. Je zet hem erop met [Apps2Samsung](https
 
 ### 1. Downloaden
 
-1. Download `SneakyPeek.wgt` bij de [nieuwste versie](../../releases/latest). Dit is de app zelf. Je hoeft hem niet te openen.
+1. Download [SneakyPeek.wgt](https://github.com/Sanderhoi/sneaky-peek/raw/main/download/SneakyPeek.wgt). Dit is de app zelf. Je hoeft hem niet te openen.
 2. Installeer [Apps2Samsung](https://github.com/Apps2Samsung/Apps2Samsung#get-it) op je computer of Android-telefoon.
 
 ### 2. Ontwikkelaarsmodus aanzetten op de tv
@@ -50,7 +50,7 @@ Gebruik je liever alleen de programma's van Samsung zelf? Dat kan ook, maar het 
 
 ## Bijwerken
 
-Download de nieuwe `SneakyPeek.wgt` en herhaal stap 3. Verwijder de oude app niet en gebruik dezelfde computer of telefoon, dan blijven je gebruikers en favorieten staan.
+Download [SneakyPeek.wgt](https://github.com/Sanderhoi/sneaky-peek/raw/main/download/SneakyPeek.wgt) opnieuw en herhaal stap 3. Verwijder de oude app niet en gebruik dezelfde computer of telefoon, dan blijven je gebruikers en favorieten staan.
 
 ## Werkt iets niet?
 
