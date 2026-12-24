@@ -117,7 +117,7 @@ var P = {
     P.on = false; Sfx.rest(false); P.num = ''; $('pnum').textContent = '';
     clearTimeout(P.retryT); clearTimeout(P.seekT); clearTimeout(P.zapT); clearTimeout(P.numT); clearTimeout(P.recT); AV.close(); P.osd(false); screenSaver(true);
     document.body.classList.remove('playing'); document.documentElement.classList.remove('playing');
-    back2ui();
+    back2ui(); Cloud.kick(500);
   },
   zap: function (d) { P.go((P.i + d + P.list.length) % P.list.length); },
   /* Wait a moment before opening: many providers allow one connection at a time. */
@@ -130,7 +130,7 @@ var P = {
   toggle: function () {
     if (!AV.ready) return;
     try { if (P.paused) webapis.avplay.play(); else webapis.avplay.pause(); P.paused = !P.paused; } catch (e) {}
-    screenSaver(P.paused); P.osd(true);
+    if (P.paused && !P.live()) { P.save(); Cloud.kick(500); } screenSaver(P.paused); P.osd(true);
   },
   /* Repeated presses add up; only then do we really jump. */
   seek: function (s) {
@@ -193,8 +193,10 @@ var P = {
       if (P.dur) f = pos / P.dur;
     }
     $('ofill').style.width = Math.min(100, f * 100) + '%';
-    var bx = $('obtns'), bs = P.btns(); bx.innerHTML = '';
+    var bx = $('obtns'), bs = P.btns();
     if (P.btn >= bs.length) P.btn = bs.length - 1;
+    /* Only when something changed: a button that is replaced between pressing and letting go of the mouse misses the click. */
+    var key = bs.map(function (b) { return b[0]; }).join('|') + P.btn; if (key === bx.key) return; bx.key = key; bx.innerHTML = '';
     bs.forEach(function (b, i) { var d = el('btn' + (i === P.btn ? ' foc' : ''), b[0]); d.onclick = b[1]; bx.appendChild(d); });
   },
   digit: function (n) {
@@ -244,6 +246,7 @@ function screenSaver(on) {
 }
 /* To another app and back: close the connection, then continue where you were. */
 document.addEventListener('visibilitychange', function () {
+  if (document.hidden) { if (P.on) P.save(); Cloud.flush(function () {}, 1); } else Cloud.look();
   if (!P.on) return;
   if (document.hidden) { P.save(); clearTimeout(P.retryT); clearTimeout(P.zapT); clearTimeout(P.seekT); P.seekTo = null; AV.close(); }
   else { P.tries = 0; P.load(); P.osd(true); }

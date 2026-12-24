@@ -1,0 +1,4 @@
+De videospeler in Sneaky Peek voor de pc is mpv (https://mpv.io), een los programma onder de GNU General Public License versie 2 of hoger.
+Versie: mpv-x86_64-20261108-git-55d3feb45c, van https://sourceforge.net/projects/mpv-player-windows/
+Broncode: https://github.com/mpv-player/mpv (commit 55d3feb45c) en https://github.com/shinchiro/mpv-winbuild-cmake
+Licentietekst: https://github.com/mpv-player/mpv/blob/master/LICENSE.GPL

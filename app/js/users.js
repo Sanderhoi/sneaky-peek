@@ -82,7 +82,7 @@ var Users = {
   pick: function () {
     if (Users.b) { Users.ed = !Users.ed; Users.b = false; return Users.foc(); }
     var a = Accs.list()[Users.i]; if (!a) return Login.open();
-    if (Users.ed) return Users.edit();
+    if (Users.ed) return Users.edit(); if (!a.user) { Prof.a = a; Prof.from = screen_; Prof.i = 2; Login.open(a); return toast('Enter the IPTV login of ' + a.name + ' once more'); }
     Sfx.next = 'enter'; if (Users.from === 'home' && a.id === Api.acc.id) Home.open(); else switchTo(a);
   },
   edit: function () { Prof.open(Accs.list()[Users.i]); },
@@ -192,9 +192,9 @@ var Crop = {
   },
   leave: function () { URL.revokeObjectURL(Crop.o); $('cimg').removeAttribute('src'); Crop.img = null; Detail.show(); },
   save: function () {
-    var c = document.createElement('canvas'), r = Crop.d / 2, a = Accs.find(Api.acc.id), n = Store.get('picseq', 0) + 1, id = 'own-' + n, d; c.width = c.height = 400;
+    var c = document.createElement('canvas'), r = Crop.d / 2, a = Accs.find(Api.acc.id), id = 'own-' + Date.now() + Math.floor(Math.random() * 1000), d; c.width = c.height = 400;
     try { c.getContext('2d').drawImage(Crop.img, Crop.x - r, Crop.y - r, Crop.d, Crop.d, 0, 0, 400, 400); d = c.toDataURL('image/jpeg', 0.88); } catch (e) { Sfx.next = 'no'; return toast('Could not save the picture'); }
-    Store.set('picseq', n); DB.put('av|' + id, d); Accs.pic(a, id, Crop.it.name); Api.acc = a;
+    DB.put('av|' + id, d); Accs.pic(a, id, Crop.it.name); Api.acc = a;
     Crop.leave(); Sfx.next = 'done'; toast('This is your new picture');
   },
   key: function (k) {

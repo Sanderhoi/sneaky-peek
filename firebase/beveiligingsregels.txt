@@ -1,0 +1,20 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Alleen wie met het wachtwoord van Sneaky Peek is ingelogd
+    function eigenaar() {
+      return request.auth != null && request.auth.token.email == 'me@sneakypeek.example';
+    }
+    match /accounts/{uid} {
+      allow read, write: if eigenaar() && request.auth.uid == uid;
+      match /d/{doc} {
+        allow read, write: if eigenaar() && request.auth.uid == uid;
+      }
+    }
+    // De web-API-sleutel (niet geheim), zodat je op de tv alleen de project-ID hoeft te typen
+    match /link/app {
+      allow get: if true;
+      allow create, delete: if eigenaar();
+    }
+  }
+}

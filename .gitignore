@@ -4,3 +4,8 @@ uit/
 profiles.xml
 .DS_Store
 Thumbs.db
+pc/node_modules
+pc/app
+pc/dist
+pc/icon.ico
+pc/mpv/*.exe

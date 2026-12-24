@@ -1,0 +1,20 @@
+/* Only in the PC version */
+.pc #hint .pcb{display:inline-block;margin:0 -6px 0 6px;padding:0 20px;height:36px;line-height:35px;border-radius:calc(18px*var(--q));background:var(--c1);color:var(--on1);font-style:normal;font-weight:600;cursor:pointer;vertical-align:1px}
+.pc .btn,.pc .row,.pc .set,.pc .ch,.pc .chip,.pc .tile,.pc .cont:not(.none),.pc .pill,.pc .po,.pc .ep,.pc .us,.pc .fc,.pc .th,.pc .drop,.pc #obar{cursor:pointer}
+.pc .btn:not(.foc):hover,.pc .row:not(.foc):not(.cur):hover,.pc .set:not(.foc):hover,.pc .ch:not(.foc):hover,.pc .chip:not(.foc):not(.cur):hover,.pc .ep:not(.foc):hover,.pc .drop:not(.foc):hover,.pc .pill:not(.foc):hover{background:var(--sf2)}
+.pc .po:not(.foc):hover .im,.pc .tile:not(.foc):hover,.pc .cont:not(.none):not(.foc):hover,.pc .us:not(.foc):hover .av,.pc .fc:not(.foc):hover .av,.pc .th:not(.foc):hover .sw{outline:4px solid var(--sf2);outline-offset:3px}
+.pc #obar{position:relative;overflow:visible}.pc #obar:before{content:'';position:absolute;left:0;right:0;top:-14px;bottom:-14px}.pc #ofill{pointer-events:none}
+.pc #player.on.idle{cursor:none}
+.pcback{position:absolute;left:48px;top:40px;width:84px;height:84px;line-height:74px;text-align:center;font-size:64px;border-radius:50%;background:var(--solid);cursor:pointer}
+.pc #player.idle .pcback{display:none}
+/* The app fills the window, whatever its shape. The screens stay 1920 x 1080 in the middle (--dx and --dy is the room beside and above them); backgrounds and the player go up to the edges (--k). */
+html.pc,.pc body{width:100vw;height:100vh}
+.pc .screen,.pc #intro{left:var(--dx);top:var(--dy)}
+.pc #bg,.pc #shade{left:var(--dx);top:var(--dy);transform:scale(var(--k))}
+.pc #dback{transform:scale(var(--k))}
+.pc #intro{box-shadow:0 0 0 3000px #000}
+.pc #detail{box-shadow:0 0 0 3000px #0b0d12}
+.pc #player,.pc #modal{left:0;top:0;width:100vw;height:100vh}
+.pc #modal{padding-top:var(--dy)}
+.pc #pmsg{left:calc(50% - 500px);top:calc(var(--dy) + 270px)}
+.pc #hint{right:calc(var(--dx) + 44px);bottom:calc(var(--dy) + 10px)}

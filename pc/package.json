@@ -1,0 +1,10 @@
+{
+  "name": "sneakypeek-app", "productName": "SneakyPeek", "version": "2.1.2", "description": "Sneaky Peek for Windows", "main": "main.js", "author": "Sneaky Peek", "license": "MIT", "private": true,
+  "devDependencies": { "electron-builder": "26.18.0" },
+  "build": {
+    "appId": "nl.sneakypeek.app", "electronVersion": "45.8.2", "asar": true, "files": ["main.js", "mpv.js", "preload.js", "icon.png", "app/**"], "extraResources": [{ "from": "mpv", "to": "mpv" }],
+    "electronLanguages": ["en-US", "nl"],
+    "win": { "icon": "icon.png", "target": [{ "target": "nsis", "arch": "x64" }], "signAndEditExecutable": true },
+    "nsis": { "oneClick": false, "perMachine": false, "allowToChangeInstallationDirectory": true, "artifactName": "SneakyPeek-pc-${version}.${ext}", "shortcutName": "SneakyPeek", "deleteAppDataOnUninstall": false }
+  }
+}

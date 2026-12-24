@@ -2,8 +2,8 @@
 var screen_ = '', KIND = { live: 'Live TV', vod: 'Films', series: 'Series' }, KINDS = ['live', 'vod', 'series'];
 var UNIT = { live: 'channels', vod: 'films', series: 'series' };
 function show(id) {
-  ['users', 'prof', 'faces', 'crop', 'login', 'home', 'main', 'detail', 'player'].forEach(function (s) { $(s).classList.toggle('on', s === id); }); document.documentElement.setAttribute('data-screen', id);
-  screen_ = id; if (id !== 'home') Purr.halt(); if (id === 'player' || id === 'login') hint();
+  ['users', 'acct', 'prof', 'faces', 'crop', 'login', 'home', 'main', 'detail', 'player'].forEach(function (s) { $(s).classList.toggle('on', s === id); }); document.documentElement.setAttribute('data-screen', id);
+  screen_ = id; if (Cloud.late) setTimeout(Cloud.show, 0); if (id !== 'home') Purr.halt(); if (id === 'player' || id === 'login') hint();
 }
 /* hint('OK', 'Open', 'Hold OK', 'Options') */
 function hint() {
@@ -25,7 +25,7 @@ var Modal = {
     else if (k === 'back') Modal.close(); else if (k === 'ok') Modal.pick();
   },
   pick: function () { var c = Modal.l.cur(); Modal.close(); if (c && c.fn) c.fn(); },
-  close: function () { Modal.on = false; $('modal').classList.remove('on'); Purr.seat('mcat', false); if (P.on) P.osd(true); else if (screen_ === 'home') Purr.home(); }
+  close: function () { Modal.on = false; $('modal').classList.remove('on'); Purr.seat('mcat', false); if (P.on) P.osd(true); else if (screen_ === 'home') Purr.home(); if (Cloud.late) setTimeout(Cloud.show, 0); }
 };
 function menu(title, opts) {
   $('modal').classList.toggle('mc', !!Modal.cat); Purr.seat('mcat', !!Modal.cat); Purr.halt(); Modal.cat = false; Modal.on = true; $('mtitle').textContent = title; $('modal').classList.add('on');
@@ -35,7 +35,7 @@ function menu(title, opts) {
   Modal.l.active = true; Modal.l.set(opts, sel);
 }
 function askExit() {
-  Modal.cat = true; menu('Close Sneaky Peek?', [{ label: 'Cancel' }, { label: 'Close', fn: function () { try { tizen.application.getCurrentApplication().exit(); } catch (e) { window.close(); } } }]);
+  Modal.cat = true; menu('Close Sneaky Peek?', [{ label: 'Cancel' }, { label: 'Close', fn: function () { Cloud.flush(function () { try { tizen.application.getCurrentApplication().exit(); } catch (e) { window.close(); } }, 2500); } }]);
 }
 
 /* ---------- account form ---------- */
@@ -57,7 +57,7 @@ var Login = {
   key: function (k) {
     if (k === 'up') Login.foc(Login.i - 1); else if (k === 'down') Login.foc(Login.i + 1);
     else if (k === 'ok') { if (Login.i < 4) $('f' + Login.i).focus(); else Login.go(); }
-    else if (k === 'back') { if (!Accs.list().length) return askExit(); Login.try_++; Login.busy = false; Login.leave(); }
+    else if (k === 'back') { Login.try_++; if (!Accs.list().length) return Acct.open('start'); Login.busy = false; Login.leave(); }
   },
   leave: function () { if (Login.edit) Prof.show(); else if (Login.from === 'users') Users.show(); else if (Sec.k === 'set') Sec.back(); else Users.open('start'); },
   go: function () {
@@ -72,7 +72,7 @@ var Login = {
       if (!u || String(u.auth) === '0') { Sfx.play('no'); $('loginmsg').textContent = 'Login failed. Check your username and password.'; return; }
       if (u.status && u.status !== 'Active') { Sfx.play('no'); $('loginmsg').textContent = 'This subscription is not active (status: ' + u.status + ').'; return; }
       if (old) {
-        a.id = old.id; a.name = old.name; a.pic = old.pic; a.picn = old.picn;
+        a.id = old.id; a.o = old.o; a.name = old.name; a.pic = old.pic; a.picn = old.picn;
         if (a.base === old.base || !Accs.used(a.id)) return Login.changed(a, u);
         /* Another provider numbers its films differently, so old favourites could open the wrong thing. */
         $('loginmsg').textContent = '';
@@ -108,7 +108,7 @@ var Home = {
     return Hist.of(k)[0];
   },
   open: function () {
-    show('home'); Sec.k = '';
+    show('home'); Sec.k = ''; Cloud.look();
     var top = $('htop'), tiles = $('htiles'), cont = $('hcont'), n = Store.mine('counts', {}); Home.tick();
     top.innerHTML = tiles.innerHTML = cont.innerHTML = ''; Home.rows = [[], [], []];
     function reg(r, c, d, fn, hold) { d.onclick = function () { Home.r = r; Home.c = c; Home.foc(); fn(); }; Home.rows[r][c] = { d: d, fn: fn, hold: hold }; return d; }
@@ -410,6 +410,7 @@ var SETTINGS = [
       return { name: a.name, av: a, val: a.id === Api.acc.id ? 'Watching now' : '', fn: function () { Prof.open(a); } };
     }).concat([{ name: '+  Add user', fn: function () { Login.open(); } }]), i);
   } },
+  { id: 'cl', name: 'My storage', ic: 'sync', fn: function (i) { setRows(Acct.rows(), i); } },
   { id: 'pl', name: 'Playback', ic: 'play', fn: function (i) {
     var ts = Store.get('fmt', 'ts') === 'ts', pic = ['Automatic', 'Original with bars', 'Fill the screen'];
     setRows([{ name: 'Live TV format', val: ts ? 'TS (standard)' : 'HLS', fn: function () { Store.set('fmt', ts ? 'm3u8' : 'ts'); again(); } },
@@ -445,7 +446,7 @@ var Detail = {
     $('dtitle').textContent = it.name; $('dmeta').textContent = 'Loading…'; $('dplot').textContent = ''; $('dback').innerHTML = $('dseasv').innerHTML = $('dposter').innerHTML = '';
     $('dposter').className = 'im'; pic($('dposter'), it); $('dback').className = '';
     Detail.eps = new VList($('deps'), { rowH: 126, pad: 14, onclick: function () { Detail.zone = 'eps'; Detail.playEp(); }, render: epRow });
-    show('detail'); Detail.paint();
+    show('detail'); Detail.paint(); Cloud.look();
     Api.cached(it.k === 'vod' ? '&action=get_vod_info&vod_id=' + it.id : '&action=get_series_info&series_id=' + it.id, function (j) {
       if (Detail.item !== it) return;
       var f = (j && j.info) || {}, m = [], d = f.releasedate || f.releaseDate || f.release_date, bg = Array.isArray(f.backdrop_path) ? f.backdrop_path[0] : f.backdrop_path;
@@ -580,7 +581,7 @@ for (var d_ = 0; d_ < 10; d_++) KEYS[48 + d_] = String(d_);
 function route(k) { if (screen_ === 'intro') return Intro.end(); Sfx.act(k, function () { route_(k); }); }
 function route_(k) {
   if (Modal.on) return Modal.key(k);
-  var s = { users: Users, prof: Prof, faces: Faces, crop: Crop, login: Login, home: Home, main: Sec, detail: Detail, player: P }[screen_]; if (s) s.key(k);
+  var s = { users: Users, acct: Acct, prof: Prof, faces: Faces, crop: Crop, login: Login, home: Home, main: Sec, detail: Detail, player: P }[screen_]; if (s) s.key(k);
 }
 /* What holding OK does here, if anything */
 function holder() {
@@ -600,6 +601,7 @@ document.addEventListener('keydown', function (e) {
       e.preventDefault(); if (c === 13) { okDown = true; okT = lastKey; } a.blur(); Sfx.play(c === 38 ? 'up' : c === 40 ? 'down' : 'ok');
       if (a.id === 'q') { Sec.typed(true); if (c !== 38 && Sec.items && Sec.items.data.length && Sec.query) Sec.setZone('items'); }
       else if (a.id === 'pname') Prof.foc(c === 13 || c === 65376 || c === 40 ? 1 : 0);
+      else if (screen_ === 'acct') { if (c === 13 || c === 65376 || c === 40) Acct.step(1); else if (c === 38) Acct.step(-1); }
       else if (c === 13 || c === 65376 || c === 40) Login.foc(Login.i + 1); else if (c === 38) Login.foc(Login.i - 1);
     }
     return;
@@ -618,8 +620,10 @@ document.addEventListener('keyup', function (e) {
   if (e.keyCode !== 13) return;
   okDown = false; if (hold) { clearTimeout(hold); hold = null; route('ok'); }
 });
-/* The pointer of the remote */
-document.addEventListener('click', function () { var w = Sfx.next; Sfx.next = ''; Sfx.play(w || 'ok'); });
+/* The pointer of the remote, or the mouse. A click beside everything stays silent; looked up first, because the click can replace what is on the screen. */
+var tapped = false;
+document.addEventListener('click', function (e) { tapped = false; Sfx.next = ''; for (var n = e.target; n && n !== document; n = n.parentNode) if (n.onclick || n.tap || n.tagName === 'INPUT') { tapped = true; break; } }, true);
+document.addEventListener('click', function () { lastKey = Date.now(); var w = Sfx.next; Sfx.next = ''; if (w || tapped) Sfx.play(w || 'ok'); });
 [0, 1, 2, 3].forEach(function (i) { $('f' + i).addEventListener('focus', function () { Login.foc(i); }); });
 $('f4').onclick = function () { Login.foc(4); Login.go(); };
 $('pname').addEventListener('focus', function () { Prof.foc(0); });
@@ -636,5 +640,8 @@ if (Store.get('ver', '') !== '2.0.1') {
 }
 Theme.apply(Store.get('theme', 'midnight'));
 setInterval(Home.tick, 10000); Home.tick();
+/* News from the other devices: once a minute while somebody is there and nothing plays */
+setInterval(function () { if (!P.on && !document.hidden && Date.now() - lastKey < 18e5) Cloud.look(); }, 60000);
 if (Accs.current()) Api.use(Accs.current());
-Intro.play(function () { if (Accs.list().length) Users.open('start'); else Login.open(); });
+if (Cloud.me()) Cloud.kick(Accs.list().length ? 0 : 100);
+Intro.play(function () { if (!Cloud.me() && !Store.get('asked', 0)) Acct.open('start'); else Acct.on(); });

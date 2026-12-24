@@ -13,7 +13,7 @@ Je hebt een Windows-pc nodig op hetzelfde netwerk als de tv, en een gratis Samsu
 
 ## Sneaky Peek installeren
 
-1. Download [SneakyPeek.zip](https://github.com/Sanderhoi/sneaky-peek/raw/main/download/SneakyPeek.zip) en pak hem uit.
+1. Download [SneakyPeek.zip](https://github.com/Sanderhoi/sneaky-peek/releases/latest/download/SneakyPeek.zip) en pak hem uit.
 2. Zet de tv aan en dubbelklik op `installeer.bat`.
 3. Vul het IP-adres van de tv en de naam van je certificaatprofiel in.
 

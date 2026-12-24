@@ -2,9 +2,13 @@
 
 De schermen in deze handleiding zijn gemaakt met verzonnen zenders, films en series. De app zelf is in het Engels.
 
-Nog niet geïnstalleerd? Begin bij de [installatie-uitleg](../README.md#installeren).
+Nog niet geïnstalleerd? Begin bij de uitleg voor [de tv](../README.md#installeren) of [de pc](installeren-pc.md).
 
 ## 1. Inloggen
+
+![Kiezen of je je eigen opslag koppelt](afbeeldingen/opslag-start.jpg)
+
+De eerste keer kies je of je [je eigen opslag](gelijk-op-tv-en-pc.md) koppelt. Met **Continue without** sla je dat over; het kan later nog bij *Settings > My storage*.
 
 ![Het inlogscherm](afbeeldingen/inloggen.jpg)
 
@@ -89,7 +93,15 @@ Bij *Settings > Themes* kies je uit 40 thema's. Thema's die je zelf maakt met **
 
 Bij *Settings > Sounds* maak je de knopgeluiden harder, zachter of stil. Je kiest er ook een van de 20 openingsgeluiden.
 
+## 11. Tv en pc gelijk
+
+![De instellingen van je opslag](afbeeldingen/opslag-instellingen.jpg)
+
+Bij *Settings > My storage* koppel je je eigen gratis opslag. Je gebruikers, favorieten en kijkvoortgang zijn dan op je tv en pc hetzelfde. [Zo stel je dat in](gelijk-op-tv-en-pc.md).
+
 ## Alle knoppen
+
+Dit zijn de knoppen van de afstandsbediening. Voor de pc staan de [muis en toetsen](installeren-pc.md#muis-en-toetsenbord) apart.
 
 | Toets | In lijsten | Live tv | Film of serie |
 |---|---|---|---|
@@ -106,4 +118,4 @@ Bij *Settings > Sounds* maak je de knopgeluiden harder, zachter of stil. Je kies
 
 - De lijsten van je aanbieder worden op de tv bewaard en na 12 uur vanzelf ververst. Meteen verversen kan bij *Settings > Account data > Reload channels, films and series*.
 - Blijft een zender zwart? Zet *Settings > Playback > Live TV format* op **HLS**.
-- Als je een gebruiker verwijdert, worden de inloggegevens van die gebruiker ook van de tv gewist.
+- Als je een gebruiker verwijdert, worden de inloggegevens van die gebruiker ook van het apparaat gewist.

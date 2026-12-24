@@ -25,6 +25,7 @@ var ICONS = {
   sound: 'M3 9v6h4l6 5V4L7 9zM15.500 8.200a5 5 0 0 1 0 7.600l1.300 1.500a7 7 0 0 0 0-10.600zM18.200 5l1.300-1.500a11 11 0 0 1 0 17L18.200 19a9 9 0 0 0 0-14z',
   pen: 'M3 17.200 14.800 5.400l3.800 3.800L6.800 21H3zM16.200 4l1.700-1.700a1.400 1.400 0 0 1 2 0l1.800 1.800a1.400 1.400 0 0 1 0 2L20 7.800z',
   plus: 'M10 3h4v7h7v4h-7v7h-4v-7H3v-4h7z',
+  sync: 'M12 4a8 8 0 0 1 7.400 5H22l-4 5-4-5h2.900A5.600 5.600 0 0 0 7.600 8.500L5.900 6.800A8 8 0 0 1 12 4zM6 10l4 5H7.100a5.600 5.600 0 0 0 9.300.5l1.700 1.700A8 8 0 0 1 4.600 15H2z',
   down: 'M4 7.500h16L12 17z'
 };
 function icon(n, cls) {
@@ -92,11 +93,11 @@ var Store = {
     if (k in Store.mem) return Store.mem[k];
     try { var v = JSON.parse(localStorage.getItem('tvk_' + k)); if (v === null) return def; Store.mem[k] = v; return v; } catch (e) { return def; }
   },
-  set: function (k, v) { Store.mem[k] = v; try { localStorage.setItem('tvk_' + k, JSON.stringify(v)); } catch (e) { toast('Could not save on the TV'); } },
+  set: function (k, v) { Store.mem[k] = v; try { localStorage.setItem('tvk_' + k, JSON.stringify(v)); } catch (e) { toast('Could not save on this device'); } },
   del: function (k) { delete Store.mem[k]; try { localStorage.removeItem('tvk_' + k); } catch (e) {} },
   /* The same, but separate for every account. */
   mine: function (k, def) { return Store.get(Api.acc.id + '_' + k, def); },
-  setMine: function (k, v) { Store.set(Api.acc.id + '_' + k, v); }
+  setMine: function (k, v) { var id = Api.acc.id, was = Store.get(id + '_' + k, []); Store.set(id + '_' + k, v); Cloud.track(id, k, was, v); }
 };
 var OWN = ['favs', 'hist', 'recent', 'seen', 'prog', 'counts'];
 
@@ -106,25 +107,32 @@ var Accs = {
   find: function (id) { return Accs.list().filter(function (a) { return a.id === id; })[0]; },
   current: function () { return Accs.find(Store.get('cur', '')) || Accs.list()[0]; },
   save: function (a) {
-    var l = Accs.list().slice(), i = -1;
+    var l = Accs.list().slice(), i = -1; if (a.o === undefined) a.o = Date.now();
     l.forEach(function (x, n) { if (x.id === a.id) i = n; });
     if (i < 0) l.push(a); else l[i] = a;
-    Store.set('accs', l);
+    Store.set('accs', l); Cloud.user(a);
   },
-  /* A new id is never reused, so a new account cannot inherit old data. */
-  newId: function () { var n = Store.get('seq', 0) + 1; Store.set('seq', n); return 'a' + n; },
+  /* A new id is never used before, also not on another device, so a new account cannot inherit old data. */
+  newId: function () { return 'a' + (1e6 + Math.floor(Math.random() * 9e14)); },
   remove: function (id) {
-    Accs.pic(Accs.find(id) || {}, '');
-    Store.set('accs', Accs.list().filter(function (a) { return a.id !== id; }));
-    OWN.forEach(function (k) { Store.del(id + '_' + k); }); DB.wipe(id);
+    var a = Accs.find(id); if (!a) return; if (/^own-/.test(a.pic || '')) DB.del('av|' + a.pic);
+    Store.set('accs', Accs.list().filter(function (a) { return a.id !== id; })); Accs.clean(id);
+    Cloud.user(a, true); if (Cloud.me()) Cloud.dirty(['f.' + id, 'h.' + id, 's.' + id].concat(Cloud.own(a.pic) ? ['p.' + a.pic] : []));
+  },
+  clean: function (id) { OWN.concat('sx').forEach(function (k) { Store.del(id + '_' + k); }); DB.wipe(id); },
+  /* The same user has another number in the account */
+  renumber: function (id, to) {
+    Store.set('accs', Accs.list().map(function (a) { if (a.id !== id) return a; var b = {}, k; for (k in a) b[k] = a[k]; b.id = to; return b; }));
+    OWN.forEach(function (k) { var v = Store.get(id + '_' + k, null); if (v !== null) Store.set(to + '_' + k, v); Store.del(id + '_' + k); });
+    if (Store.get('cur', '') === id) Store.set('cur', to); if (Api.acc && Api.acc.id === id) Api.acc = Accs.find(to); DB.move(id, to);
   },
   /* A picture somebody cut out belongs to that user only, so it goes when it is replaced. */
   pic: function (a, id, name) {
-    if (/^own-/.test(a.pic || '') && a.pic !== id) DB.del('av|' + a.pic);
+    var old = a.pic; if (/^own-/.test(old || '') && old !== id) { DB.del('av|' + old); if (Cloud.me()) Cloud.dirty(['p.' + old]); }
     a.pic = id; a.picn = name || ''; if (a.id) Accs.save(a);
   },
   used: function (id) { return ['favs', 'hist', 'recent'].some(function (k) { return Store.get(id + '_' + k, []).length > 0; }); },
-  empty: function (id) { OWN.forEach(function (k) { Store.del(id + '_' + k); }); },
+  empty: function (id) { OWN.forEach(function (k) { var v = Store.get(id + '_' + k, null); Store.del(id + '_' + k); if (v) Cloud.track(id, k, v, Array.isArray(v) ? [] : {}); }); },
   /* Version 1 had one account without a name: keep its favourites and progress. */
   migrate: function () {
     var a = Store.get('acc', null); if (!a || Accs.list().length) return;
@@ -174,12 +182,12 @@ var Recent = {
 var Seen = {
   has: function (it) { return !!Store.mine('seen', {})[keyOf(it)]; },
   set: function (items, on) {
-    var m = Store.mine('seen', {}); items.forEach(function (it) { if (on) m[keyOf(it)] = 1; else delete m[keyOf(it)]; });
+    var o = Store.mine('seen', {}), m = {}, k; for (k in o) m[k] = o[k]; items.forEach(function (it) { if (on) m[keyOf(it)] = 1; else delete m[keyOf(it)]; });
     Store.setMine('seen', m);
   },
   count: function (eps) { return eps.filter(Seen.has).length; },
   /* Remembered per series, so the posters can show it without asking the server. */
-  sum: function (sid, eps) { var p = Store.mine('prog', {}); p[sid] = [Seen.count(eps), eps.length]; Store.setMine('prog', p); },
+  sum: function (sid, eps) { var o = Store.mine('prog', {}), p = {}, k; for (k in o) p[k] = o[k]; p[sid] = [Seen.count(eps), eps.length]; Store.setMine('prog', p); },
   prog: function (sid) { return Store.mine('prog', {})[sid]; }
 };
 
@@ -219,6 +227,15 @@ var DB = {
   putList: function (k, t, p) { DB.open(function (d) { if (d) try { d.transaction('c', 'readwrite').objectStore('c').put({ t: t, p: p }, k); } catch (e) {} }); },
   put: function (k, v) { DB.open(function (d) { if (d) try { d.transaction('c', 'readwrite').objectStore('c').put(JSON.stringify(v), k); } catch (e) {} }); },
   del: function (k) { DB.open(function (d) { if (d) try { d.transaction('c', 'readwrite').objectStore('c').delete(k); } catch (e) {} }); },
+  /* The lists of one account under another number */
+  move: function (id, to) {
+    DB.open(function (d) {
+      if (d) try {
+        var s = d.transaction('c', 'readwrite').objectStore('c'), r = s.openCursor(IDBKeyRange.bound(id + '|', id + '|\uffff'));
+        r.onsuccess = function () { var c = r.result; if (!c) return; s.put(c.value, to + c.key.slice(id.length)); c['delete'](); c['continue'](); };
+      } catch (e) {}
+    });
+  },
   wipe: function (id) { DB.open(function (d) { if (d) try { d.transaction('c', 'readwrite').objectStore('c').delete(IDBKeyRange.bound(id + '|', id + '|\uffff')); } catch (e) {} }); }
 };
 
@@ -501,7 +518,7 @@ VList.prototype = {
     for (var i = a; i < b; i++) {
       if (!this.nodes[i]) {
         var n = o.render(this.data[i], i); made = true;
-        n.style.top = pad + Math.floor(i / c) * o.rowH + 'px'; n.style.left = pad + (i % c) * w + 'px'; n.style.width = w + 'px';
+        n.style.top = pad + Math.floor(i / c) * o.rowH + 'px'; n.style.left = pad + (i % c) * w + 'px'; n.style.width = w + 'px'; n.tap = !!o.onclick;
         (function (i) { n.addEventListener('click', function () { self.i = i; if (o.onclick) o.onclick(self); }); })(i);
         this.nodes[i] = n; this.v.appendChild(n);
       }
