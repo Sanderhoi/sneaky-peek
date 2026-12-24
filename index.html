@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=1280"><meta name="robots" content="noindex">
+<title>TV-test</title>
+<style>
+html,body{margin:0;background:#0b1020;color:#fff;font-family:Arial,Helvetica,sans-serif;font-size:24px}
+#wrap{width:1200px;margin:0 auto;padding:24px 0}
+h1{font-size:38px;margin:0 0 10px}
+#left{float:left;width:640px}#right{float:right;width:530px}
+#box{width:640px;height:360px;background:#000}#box video,#box object{width:640px;height:360px;display:block}
+#go{display:block;margin:14px 0;padding:16px;background:#f6b73c;color:#111;font-size:30px;font-weight:bold;text-align:center;text-decoration:none;border:5px solid #fff}
+.r{padding:5px 0;border-bottom:1px solid #2a3350}.r b{float:right}
+.ok{color:#5dea8a}.no{color:#ff7a7a}.tw{color:#ffd35c}
+#code{font-size:30px;margin:10px 0;min-height:36px}#info{clear:both;padding-top:14px;font-size:17px;color:#a9b4d0;word-wrap:break-word}
+</style></head><body><div id="wrap">
+<h1>TV-test</h1>
+<div id="left"><div id="box"></div><a id="go" href="#">Druk op OK om te starten</a><div id="code"></div></div>
+<div id="right"></div>
+<div id="info"></div></div>
+<script>
+(function(){
+var T=[
+ [1,'Film (mp4)','v','t1.mp4','video/mp4'],
+ [2,'Film (mkv, Dolby-geluid)','v','t2.mkv',''],
+ [3,'Film (H.265)','v','t3.mp4','video/mp4'],
+ [4,'Live zender (ts)','v','t4.ts','video/mp2t'],
+ [5,'Live zender (hls)','v','t5.m3u8','application/vnd.apple.mpegurl'],
+ [6,'Live zender, omweg A','m','t6.ts',''],
+ [7,'Live zender, omweg B','h','t7.m3u8',''],
+ [8,'Film van een http-adres','v','http://storage.googleapis.com/exoplayer-test-media-1/mp4/android-screens-10s.mp4','video/mp4'],
+ [9,'Live zender, tv-speler','o','t9.m3u8','application/vnd.apple.mpegurl']];
+function $(i){return document.getElementById(i);}
+var box=$('box'),go=$('go'),busy=false,out={},i,h='';
+for(i=0;i<T.length;i++)h+='<div class="r">'+T[i][0]+'. '+T[i][1]+'<b id="r'+T[i][0]+'">-</b></div>';
+$('right').innerHTML=h;
+function set(n,t,c){var e=$('r'+n);e.innerHTML=t;e.className=c;}
+var n='?';try{n=(parseInt(localStorage.getItem('tvtest'),10)||0)+1;localStorage.setItem('tvtest',n);}catch(e){n='onthouden lukt niet';}
+$('info').innerHTML='Geopend: '+n+' keer. Scherm: '+window.innerWidth+'x'+window.innerHeight+'. '+(window.MediaSource?'MSE ja. ':'MSE nee. ')+String(navigator.userAgent).replace(/</g,'&lt;');
+function script(src,cb){var s=document.createElement('script'),d=0;function f(ok){if(!d){d=1;cb(ok);}}s.onload=function(){f(true);};s.onerror=function(){f(false);};s.src=src;document.body.appendChild(s);}
+function run(k){
+ if(k>=T.length){return finish();}
+ var t=T[k],id=t[0],el,lib=null,done=false,t0=new Date().getTime(),first=0,p0=0,err='',timer;
+ set(id,'bezig...','tw');box.innerHTML='';
+ function pos(){try{return t[2]==='o'?(el.playPosition||0)/1000:(el.currentTime||0);}catch(e){return 0;}}
+ function end(r,c){
+  if(done)return;done=true;clearInterval(timer);out[id]=r;set(id,r,c);
+  try{if(lib)lib.destroy();}catch(e){}
+  try{if(t[2]==='o')el.stop();else{el.pause();el.removeAttribute('src');el.load();}}catch(e2){}
+  setTimeout(function(){box.innerHTML='';run(k+1);},700);
+ }
+ function play(){try{var p=el.play();if(p&&p['catch'])p['catch'](function(e){if(e&&e.name==='NotAllowedError')err='geblokkeerd';});}catch(e){err='fout';}}
+ if(t[2]==='o'){
+  el=document.createElement('object');el.setAttribute('type',t[4]);box.appendChild(el);
+  if(typeof el.play!=='function'){return end('nee','no');}
+  try{el.data=location.href.replace(/[^\/]*$/,'')+t[3];el.play(1);}catch(e){return end('nee','no');}
+ }else{
+  el=document.createElement('video');el.width=640;el.height=360;box.appendChild(el);
+  el.addEventListener('error',function(){if(!lib)end('nee (fout '+(el.error?el.error.code:'?')+')','no');},false);
+  if(t[2]==='v'){el.src=t[3];play();}
+  else script(t[2]==='m'?'mpegts.js':'hls.js',function(ok){
+   if(done)return;
+   try{
+    if(!ok)return end('nee (script)','no');
+    if(t[2]==='m'){
+     if(!window.mpegts||!mpegts.isSupported())return end('nee','no');
+     lib=mpegts.createPlayer({type:'mpegts',isLive:true,url:t[3]});lib.attachMediaElement(el);lib.on(mpegts.Events.ERROR,function(){end('nee (fout)','no');});lib.load();play();
+    }else{
+     if(!window.Hls||!Hls.isSupported())return end('nee','no');
+     lib=new Hls();lib.on(Hls.Events.ERROR,function(e,d){if(d.fatal)end('nee (fout)','no');});lib.loadSource(t[3]);lib.attachMedia(el);play();
+    }
+   }catch(e){end('nee (script)','no');}
+  });
+ }
+ timer=setInterval(function(){
+  var now=new Date().getTime(),p=pos();
+  if(!first&&p>0.3){first=now;p0=p;}
+  if(first&&now-first>=7000){
+   var rate=(p-p0)/((now-first)/1000),pic=t[2]==='o'||el.videoWidth>0;
+   if(!pic)end('alleen geluid','tw');else if(rate>0.9)end('ja','ok');else end('hapert ('+Math.round(rate*100)+'%)','tw');
+  }else if(!first&&now-t0>20000)end('nee ('+(err||'start niet')+')','no');
+ },250);
+}
+function finish(){busy=false;go.innerHTML='Klaar! Maak een foto van dit scherm';$('code').innerHTML='OK = nog een keer';}
+function start(){if(busy)return;busy=true;out={};go.innerHTML='Bezig, duurt ongeveer 2 minuten';$('code').innerHTML='Let op beeld en geluid (piepjes)';for(var j=0;j<T.length;j++)set(T[j][0],'-','');run(0);}
+go.onclick=function(){start();return false;};
+document.addEventListener('keydown',function(e){if((e.keyCode||e.which)===13){start();if(e.preventDefault)e.preventDefault();}},false);
+try{go.focus();}catch(e){}
+})();
+</script></body></html>
