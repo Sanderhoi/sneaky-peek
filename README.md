@@ -1,0 +1,74 @@
+# Sneaky Peek
+
+Een snelle IPTV-app voor Samsung-tv's, met live tv, films en series.
+
+![Het beginscherm van Sneaky Peek](docs/afbeeldingen/beginscherm.jpg)
+
+- Meerdere gebruikers, elk met een eigen IPTV-account, favorieten en kijkgeschiedenis
+- Verdergaan waar je was gebleven, en zien welke afleveringen je al hebt bekeken
+- Zoeken door alles tegelijk, ook als je een typefout maakt
+- 40 thema's, en je kunt er zelf een maken van een film of serie
+- Tv-gids, ondertiteling, audiokeuze en zappen met de afstandsbediening
+
+> **Er zitten geen zenders, films of series in deze app.** Je hebt een eigen IPTV-aanbieder nodig die je een serverlink, gebruikersnaam en wachtwoord geeft (Xtream Codes). Gebruik een aanbieder die de rechten heeft voor wat hij uitzendt.
+
+**[Download de nieuwste versie](../../releases/latest)** · **[Zo werkt de app](docs/handleiding.md)**
+
+## Wat heb je nodig?
+
+- Een Samsung-tv met Tizen 4.0 of hoger (ongeveer vanaf 2018)
+- Een Windows-pc, Mac, Linux-pc of Android-telefoon op hetzelfde netwerk als de tv
+- Een gratis [Samsung-account](https://account.samsung.com)
+
+## Installeren
+
+De app staat niet in de Samsung-winkel. Je zet hem erop met [Apps2Samsung](https://github.com/Apps2Samsung/Apps2Samsung), een gratis programma van andere makers.
+
+### 1. Downloaden
+
+1. Download `SneakyPeek.wgt` bij de [nieuwste versie](../../releases/latest). Dit is de app zelf. Je hoeft hem niet te openen.
+2. Installeer [Apps2Samsung](https://github.com/Apps2Samsung/Apps2Samsung#get-it) op je computer of Android-telefoon.
+
+### 2. Ontwikkelaarsmodus aanzetten op de tv
+
+1. Open **Apps** op de tv. Zie je daar **App-instellingen**, open die dan eerst.
+2. Toets `12345` op de afstandsbediening. Heeft die geen cijfers, gebruik dan de knop **123**.
+3. Zet **Developer mode** aan.
+4. Vul bij **Host PC IP** het IP-adres in van je **computer of telefoon**, dus niet dat van de tv. Apps2Samsung laat dit adres zien. Op Windows vind je het ook met `ipconfig` in de opdrachtprompt, achter *IPv4-adres*.
+5. Zet de tv helemaal uit en weer aan: houd de aan-uitknop ingedrukt tot je het Samsung-logo ziet. Alleen stand-by is niet genoeg.
+
+### 3. Sneaky Peek op de tv zetten
+
+1. Open Apps2Samsung en kies je tv.
+2. Kies **Een bestand installeren…** en daarna `SneakyPeek.wgt`.
+3. Druk op **Installeren**. De eerste keer log je in met je Samsung-account. Daarmee wordt een certificaat gemaakt, zodat je tv de app accepteert.
+4. Open **Sneaky Peek** bij de apps op je tv en vul de gegevens van je IPTV-aanbieder in.
+
+Lees daarna [hoe de app werkt](docs/handleiding.md).
+
+Gebruik je liever alleen de programma's van Samsung zelf? Dat kan ook, maar het is meer werk: [installeren met Tizen Studio](docs/installeren-tizen-studio.md).
+
+## Bijwerken
+
+Download de nieuwe `SneakyPeek.wgt` en herhaal stap 3. Verwijder de oude app niet en gebruik dezelfde computer of telefoon, dan blijven je gebruikers en favorieten staan.
+
+## Werkt iets niet?
+
+| Probleem | Oplossing |
+|---|---|
+| De tv wordt niet gevonden | Zet een VPN uit en controleer of de tv aanstaat en op hetzelfde netwerk zit. Klopt het adres bij *Host PC IP* nog? Dat kan veranderen. |
+| *Author certificate not match* | De app is eerder met een ander certificaat geïnstalleerd. Verwijder hem van de tv en installeer opnieuw. Je gegevens in de app gaan dan verloren. |
+| Windows houdt Apps2Samsung tegen | Dat komt door Smart App Control. Gebruik een andere computer of een Android-telefoon. Uitzetten kan, maar op veel pc's kun je het daarna niet zomaar weer aanzetten. |
+| Inloggen in Sneaky Peek mislukt | Neem de serverlink precies over, met `http://` en het nummer achter de dubbele punt. |
+| Een zender blijft zwart | Zet *Settings > Playback > Live TV format* op **HLS**. |
+| Een film of zender start niet | Kijkt er al iemand met hetzelfde account? Veel aanbieders staan maar één kijker tegelijk toe. |
+
+Meer hulp bij de installatie staat in de [vragenlijst van Apps2Samsung](https://github.com/Apps2Samsung/Apps2Samsung/wiki/FAQ).
+
+## Privacy
+
+Je gegevens blijven op je tv en gaan alleen naar je eigen IPTV-aanbieder. Maak je een thema van een serie zonder achtergrondfoto, dan zoekt de app op de naam van die serie bij [TVmaze](https://www.tvmaze.com). Je wachtwoord staat onversleuteld in de opslag van de app op je tv.
+
+## Over dit project
+
+Dit is een hobbyproject en hoort niet bij Samsung, Apps2Samsung of TVmaze. De lettertypes in `app/fonts` hebben hun eigen licentie, die ernaast staat.

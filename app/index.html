@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920, user-scalable=no">
+<title>Sneaky Peek</title>
+<link rel="stylesheet" href="style.css">
+<script src="$WEBAPIS/webapis/webapis.js"></script>
+</head>
+<body>
+<object id="av" type="application/avplayer"></object>
+<div id="bg"></div><div id="shade"></div>
+
+<div id="users" class="screen">
+  <div id="utitle">Who’s watching?</div>
+  <div id="ulist"><div id="uv"></div></div>
+  <div id="uedit"><div id="ubtn" class="pill"></div></div>
+</div>
+
+<div id="prof" class="screen">
+  <div id="ppic"></div>
+  <div id="pform">
+    <h1>Edit user</h1>
+    <label>Name<input id="pname" type="text" autocomplete="off" maxlength="24"></label>
+    <div id="p1" class="set ell"></div>
+    <div id="p2" class="set ell"></div>
+    <div id="p3" class="btn">Done</div><div id="p4" class="btn">Remove user</div>
+  </div>
+</div>
+
+<div id="faces" class="screen">
+  <div id="ftitle" class="ell"></div>
+  <div id="flist"></div>
+</div>
+
+<div id="crop" class="screen">
+  <div id="ctitle" class="ell"></div>
+  <div id="cstage"><img id="cimg" alt=""><div id="cring"></div></div>
+  <div id="cprev"></div>
+</div>
+
+<div id="login" class="screen">
+  <div class="loginbox">
+    <h1 id="ltitle"></h1>
+    <p id="lsub">Enter the details you got from your provider.</p>
+    <label id="l0">Name<input id="f0" type="text" autocomplete="off" placeholder="For example: Living room"></label>
+    <label>Server link<input id="f1" type="text" autocomplete="off" placeholder="http://server.com:8080"></label>
+    <label>Username<input id="f2" type="text" autocomplete="off"></label>
+    <label>Password<input id="f3" type="password" autocomplete="off"></label>
+    <div id="f4" class="btn">Save and connect</div>
+    <div id="loginmsg"></div>
+  </div>
+</div>
+
+<div id="home" class="screen">
+  <div id="hclock"></div><div id="hdate"></div>
+  <div id="htop"></div>
+  <div id="htiles"></div>
+  <div id="hcont"></div>
+</div>
+
+<div id="main" class="screen">
+  <div id="rail"><div id="rtitle"></div><div id="cats"></div></div>
+  <div id="content">
+    <div id="head"><span id="title"></span><span id="count"></span></div>
+    <div id="clock"></div>
+    <div id="qbox"><input id="q" type="text" autocomplete="off"></div>
+    <div id="items"></div>
+    <div id="epg"></div>
+    <div id="msg"></div>
+  </div>
+</div>
+
+<div id="detail" class="screen">
+  <div id="dback"></div>
+  <div id="dposter"></div>
+  <div id="dinfo">
+    <h2 id="dtitle"></h2><div id="dmeta"></div><p id="dplot"></p>
+    <div id="dbtnw"><div id="dbtns"></div></div>
+  </div>
+  <div id="dseas"><div id="dseasv"></div></div>
+  <div id="deps"></div>
+</div>
+
+<div id="hint"></div>
+
+<div id="player" class="screen">
+  <div id="pmsg"></div>
+  <div id="pnum"></div>
+  <div id="osd">
+    <div id="ocat"></div>
+    <div id="otitle"></div><div id="osub"></div>
+    <div id="obar"><div id="ofill"></div></div>
+    <div id="otime"><span id="ot1"></span><span id="ot2"></span></div>
+    <div id="obtns"></div>
+  </div>
+  <div id="subs"></div>
+</div>
+
+<div id="modal"><div class="mbox"><div id="mcat"></div><h3 id="mtitle"></h3><div id="mlist"></div></div></div>
+<div id="toast"></div>
+<div id="intro" class="on"><div id="ilogo"><img src="logo.png" alt=""></div><div id="iname"><span>Sneaky Peek</span></div></div>
+
+<script src="js/core.js"></script>
+<script src="js/themes.js"></script>
+<script src="js/photo.js"></script>
+<script src="js/player.js"></script>
+<script src="js/cat.js"></script>
+<script src="js/purr.js"></script>
+<script src="js/sfx.js"></script>
+<script src="js/users.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
