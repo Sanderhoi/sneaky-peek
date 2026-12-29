@@ -174,14 +174,24 @@ input.sel{border-color:var(--c1)}
 .ep.foc .wd{background:var(--on1);color:var(--c1)}
 
 /* ---- player ---- */
-#osd{position:absolute;left:60px;right:60px;bottom:48px;padding:36px 48px 34px;border-radius:calc(44px*var(--q));background:var(--solid);display:none}
+#osd{position:absolute;left:60px;right:60px;bottom:48px;padding:30px 48px 30px;border-radius:calc(44px*var(--q));display:none;
+/* See-through, with light text whatever the theme, so the film stays visible behind it */
+color:#fff;--tx:#fff;--mu:#ececf2;--sf:rgba(10,12,18,.42);--sf2:rgba(255,255,255,.34);background:rgba(10,12,18,.3);text-shadow:0 0 10px rgba(0,0,0,.9),0 1px 3px rgba(0,0,0,.9)}
+#osd .btn.foc{text-shadow:none}
 #osd.on{display:block}
 #otitle{font-size:42px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #osub{color:var(--mu);min-height:40px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #obar{height:12px;margin:18px 0 10px;background:var(--sf2);border-radius:calc(6px*var(--q));overflow:hidden}
 #ofill{height:12px;width:0;background:var(--c1);border-radius:calc(6px*var(--q))}
 #otime{height:42px;color:var(--mu)}#ot2{float:right}
-#obtns{margin-top:14px}
+#obtns{margin-top:14px;white-space:nowrap}
+#obtns .btn .ic,#skip .ic{display:inline-block;width:26px;height:26px;margin-right:14px;vertical-align:-3px}
+#obtns .btn{padding:0 28px;margin-right:14px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.26)}
+/* Skip intro, Next episode: floats over the video, above the buttons when those are showing */
+#skip{position:absolute;right:60px;bottom:90px;height:84px;line-height:78px;padding:0 40px;border:3px solid rgba(255,255,255,.75);border-radius:calc(42px*var(--q));background:rgba(10,12,18,.66);color:#fff;font-size:32px;font-weight:700;white-space:nowrap;cursor:pointer;display:none}
+#skip.on{display:block}
+#skip.foc{background:var(--c1);color:var(--on1);border-color:#fff}
+#osd.on~#skip{bottom:410px}
 #subs{position:absolute;left:160px;right:160px;bottom:80px;color:#fff;text-align:center;font-size:48px;text-shadow:0 0 8px #000,0 0 4px #000,2px 2px 2px #000}
 #osd.on~#subs{bottom:420px}
 #pmsg{position:absolute;left:460px;top:270px;width:1000px;color:#fff;text-align:center;font-size:36px;text-shadow:0 0 8px #000}

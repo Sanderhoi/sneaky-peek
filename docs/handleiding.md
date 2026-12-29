@@ -75,7 +75,23 @@ De zoekbalk staat bovenaan elke lijst en zoekt door alle categorieën tegelijk. 
 
 ![De knoppen tijdens het kijken](afbeeldingen/kijken.jpg)
 
-Met **links** en **rechts** spoel je 10 seconden. Druk op **omhoog** of **omlaag** voor de knoppen, zoals **Audio**, **Subtitles** en **Picture size**.
+Met **links** en **rechts** spoel je 10 seconden. Druk op **omhoog** of **omlaag** voor de knoppen, zoals **Audio**, **Subtitles** en **Picture size**. De balk is doorzichtig, zodat je de film of serie blijft zien. Bij series staan er ook **Previous episode** en **Next episode**.
+
+### Intro overslaan
+
+Bij veel bekende series verschijnt **Skip intro** vanzelf als de intro begint. Druk op **OK** en je bent aan het einde van de intro. De tijden komen uit openbare databases en kunnen er bij jouw aanbieder een beetje naast zitten.
+
+Kent de app de intro niet, dan stel je hem één keer per serie zelf in:
+
+1. Druk op **omhoog** of **omlaag** en kies **Intro starts here** als de intro begint.
+2. Druk op **OK** bij **Intro ends here** als de intro klaar is. Doorspoelen mag.
+3. Bij de volgende afleveringen kies je **Skip intro** als de intro begint. Met **Intro length** maak je hem langer of korter.
+
+Wil je dit niet zelf doen, zet dan *Settings > Playback > Set unknown intros yourself* uit. De knoppen om het zelf in te stellen zijn dan weg; intro's die de app wel kent, kun je nog steeds overslaan.
+
+### Volgende aflevering
+
+Bij de aftiteling verschijnt **Next episode**. Druk op **OK** om meteen door te gaan. Doe je niets, dan speelt de aflevering uit en begint daarna vanzelf de volgende.
 
 ## 9. Thema's
 
@@ -107,6 +123,7 @@ Dit zijn de knoppen van de afstandsbediening. Voor de pc staan de [muis en toets
 |---|---|---|---|
 | OK | openen | knoppen tonen | pauze of afspelen |
 | OK ingedrukt | favoriet, bekeken of andere opties | | |
+| OK bij *Skip intro* of *Next episode* | | | die knop gebruiken |
 | Omhoog / omlaag | bladeren | zappen | knoppen tonen |
 | Links / rechts | naar categorie of lijst | | 10 seconden spoelen |
 | CH + / - | pagina verder of terug | zappen | volgende of vorige aflevering |

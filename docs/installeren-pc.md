@@ -37,6 +37,8 @@ Vul daarna de gegevens van je IPTV-aanbieder in. Alles werkt verder [zoals op de
 | Rechts klikken | opties, zoals favoriet en bekeken |
 | Dubbelklikken tijdens het kijken, `F` of `F11` | volledig scherm aan of uit |
 | Klikken op de tijdbalk | naar dat moment |
+| Klikken op *Skip intro* of *Next episode* | intro overslaan of naar de volgende aflevering |
+| De volumeschuif rechtsboven in de balk | harder of zachter; klik op de luidspreker voor geluid uit of aan |
 | Scrollen | door een lijst; tijdens het kijken harder of zachter |
 | `+`, `-` en `M` | harder, zachter en geluid uit |
 | Spatie | pauze of verder |

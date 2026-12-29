@@ -5,7 +5,7 @@
    d/u = users (IPTV login locked) · d/f.{user} favourites · d/h.{user} continue watching and recent channels · d/s.{user} watched marks · d/p.{picture} a picture of your own */
 var Cloud = {
   busy: false, again: false, wait: null, t: 0, at: 0, off: 0, n: 0,
-  SEC: { favs: 'f', hist: 'h', recent: 'h', seen: 's', prog: 's' }, DOCS: { f: ['favs'], h: ['hist', 'recent'], s: ['seen', 'prog'] },
+  SEC: { favs: 'f', hist: 'h', recent: 'h', seen: 's', prog: 's', intro: 's' }, DOCS: { f: ['favs'], h: ['hist', 'recent'], s: ['seen', 'prog', 'intro'] },
   /* The account on this device: { id, key: storage; uid, rt: stay logged in; dk: key for the IPTV logins } */
   me: function () { return Store.get('cloud', null); },
   save: function (x) { var c = Cloud.me(), n = {}, k; for (k in c) n[k] = c[k]; for (k in x) n[k] = x[k]; Store.set('cloud', n); },
@@ -275,7 +275,7 @@ var Cloud = {
   merge: function (id, doc, j) {
     var sx = Store.get(id + '_sx', {}), again = false;
     Cloud.DOCS[doc.charAt(0)].forEach(function (sec) {
-      var was = Store.get(id + '_' + sec, sec === 'seen' || sec === 'prog' ? {} : []), m = Cloud.map(sec, was), n = {}, s = sx[sec] = sx[sec] || {}, r = j[sec] || {}, x, t, hit = false, l;
+      var was = Store.get(id + '_' + sec, sec === 'seen' || sec === 'prog' || sec === 'intro' ? {} : []), m = Cloud.map(sec, was), n = {}, s = sx[sec] = sx[sec] || {}, r = j[sec] || {}, x, t, hit = false, l;
       for (x in m) n[x] = m[x];
       for (x in r) {
         t = sec === 'seen' ? r[x] : r[x][0]; if (typeof t !== 'number' || Math.abs(t) <= Math.abs(s[x] || 0)) { if (t !== s[x]) again = true; continue; }

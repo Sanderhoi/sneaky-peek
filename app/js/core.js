@@ -26,7 +26,9 @@ var ICONS = {
   pen: 'M3 17.200 14.800 5.400l3.800 3.800L6.800 21H3zM16.200 4l1.700-1.700a1.400 1.400 0 0 1 2 0l1.800 1.800a1.400 1.400 0 0 1 0 2L20 7.800z',
   plus: 'M10 3h4v7h7v4h-7v7h-4v-7H3v-4h7z',
   sync: 'M12 4a8 8 0 0 1 7.400 5H22l-4 5-4-5h2.900A5.600 5.600 0 0 0 7.600 8.500L5.900 6.800A8 8 0 0 1 12 4zM6 10l4 5H7.100a5.600 5.600 0 0 0 9.300.5l1.700 1.700A8 8 0 0 1 4.600 15H2z',
-  down: 'M4 7.500h16L12 17z'
+  down: 'M4 7.500h16L12 17z',
+  next: 'M4 4l12 8-12 8zM17 4h3v16h-3z',
+  prev: 'M20 4L8 12l12 8zM4 4h3v16H4z'
 };
 function icon(n, cls) {
   var d = el(cls || 'ic', undefined, 'span');
@@ -99,7 +101,7 @@ var Store = {
   mine: function (k, def) { return Store.get(Api.acc.id + '_' + k, def); },
   setMine: function (k, v) { var id = Api.acc.id, was = Store.get(id + '_' + k, []); Store.set(id + '_' + k, v); Cloud.track(id, k, was, v); }
 };
-var OWN = ['favs', 'hist', 'recent', 'seen', 'prog', 'counts'];
+var OWN = ['favs', 'hist', 'recent', 'seen', 'prog', 'intro', 'counts'];
 
 /* ---------- accounts ---------- */
 var Accs = {
@@ -455,12 +457,12 @@ var Api = {
   },
   /* Seasons with episodes. Providers send an object per season or one list. */
   seasons: function (j, it) {
-    var by = {};
+    var by = {}, inf = (j && j.info) || {}, tm = +(inf.tmdb || inf.tmdb_id) || 0, yr = +String(inf.releaseDate || inf.releasedate || inf.release_date || '').slice(0, 4) || 0;
     Api.arr(j && j.episodes).forEach(function (g) {
       (Array.isArray(g) ? g : [g]).forEach(function (e) {
         var s = e.season === undefined || e.season === null ? 1 : +e.season || 0, f = e.info || {};
         (by[s] = by[s] || []).push({ k: 'episode', id: e.id, name: String(e.title || 'Episode ' + e.episode_num), ext: e.container_extension || 'mp4', ep: +e.episode_num || 0,
-          season: s, sid: it.id, sname: it.name, icon: it.icon, pic: f.movie_image || '', len: typeof f.duration === 'string' ? f.duration : '' });
+          season: s, sid: it.id, sname: it.name, tm: tm, yr: yr, icon: it.icon, pic: f.movie_image || '', len: typeof f.duration === 'string' ? f.duration : '' });
       });
     });
     return Object.keys(by).map(Number).sort(function (a, b) { return (a || 1e6) - (b || 1e6); }).map(function (s) {

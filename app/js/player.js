@@ -65,18 +65,19 @@ var P = {
       var id = P.item.id; clearTimeout(P.recT); P.recT = setTimeout(function () { if (P.on && P.item && P.item.id === id) Recent.put(P.item); }, 4000);
       Api.epg(id, function (l) { if (P.on && P.item.id === id) { P.epg = l; P.paint(); } });
     }
-    P.load(); P.osd(true);
+    Skip.load(P.item); P.load(); P.osd(true);
   },
   load: function () {
     P.paused = false; Cat.say('pmsg', 'Loading…');
     AV.open(Api.url(P.item, P.fmt), P.live() ? 0 : P.pos, {
-      ready: function () { P.dur = P.live() ? 0 : AV.duration(); Cat.say('pmsg', ''); P.paint(); },
+      ready: function () { P.dur = P.live() ? 0 : AV.duration(); Cat.say('pmsg', ''); P.paint(); Skip.tick(); },
       buffer: function (b) { if (!AV.ready) return; Cat.say('pmsg', ''); $('pmsg').textContent = b ? 'Buffering…' : ''; },
       time: function (ms) {
         if (P.seekTo === null) P.pos = ms;
         if (P.live()) P.tries = 0;
         else if (Math.abs(ms - P.lastSave) > 10000) { P.lastSave = ms; P.save(); }
         if ($('osd').classList.contains('on')) P.paint();
+        Skip.tick();
       },
       sub: function (text, d) {
         if (!P.subsOn) return;
@@ -110,12 +111,12 @@ var P = {
   /* Started from Home: the other episodes arrive while the video already plays. */
   extend: function (list) {
     if (!P.on || !P.item || P.item.k !== 'episode') return;
-    for (var i = 0; i < list.length; i++) if (String(list[i].id) === String(P.item.id)) { P.list = list; P.i = i; P.whole = true; P.item = list[i]; return P.paint(); }
+    for (var i = 0; i < list.length; i++) if (String(list[i].id) === String(P.item.id)) { P.list = list; P.i = i; P.whole = true; P.item = list[i]; Skip.load(P.item); return P.paint(); }
   },
   close: function () {
     if (P.on && !P.live() && AV.ready) P.save();
     P.on = false; Sfx.rest(false); P.num = ''; $('pnum').textContent = '';
-    clearTimeout(P.retryT); clearTimeout(P.seekT); clearTimeout(P.zapT); clearTimeout(P.numT); clearTimeout(P.recT); AV.close(); P.osd(false); screenSaver(true);
+    clearTimeout(P.retryT); clearTimeout(P.seekT); clearTimeout(P.zapT); clearTimeout(P.numT); clearTimeout(P.recT); AV.close(); P.osd(false); Skip.n++; Skip.id = null; Skip.tick(); screenSaver(true);
     document.body.classList.remove('playing'); document.documentElement.classList.remove('playing');
     back2ui(); Cloud.kick(500);
   },
@@ -130,26 +131,38 @@ var P = {
   toggle: function () {
     if (!AV.ready) return;
     try { if (P.paused) webapis.avplay.play(); else webapis.avplay.pause(); P.paused = !P.paused; } catch (e) {}
-    if (P.paused && !P.live()) { P.save(); Cloud.kick(500); } screenSaver(P.paused); P.osd(true);
+    if (P.paused && !P.live()) { P.save(); Cloud.kick(500); } screenSaver(P.paused); P.osd(true); Skip.tick();
   },
   /* Repeated presses add up; only then do we really jump. */
   seek: function (s) {
     if (P.live() || !AV.ready) return;
-    if (P.seekTo === null) { P.seekTo = P.pos; P.seekN = 0; }
+    Skip.done = null; if (P.seekTo === null) { P.seekTo = P.pos; P.seekN = 0; }
     P.seekN++;
     var step = s * (P.seekN > 20 ? 6 : P.seekN > 8 ? 3 : 1);
     P.seekTo = Math.max(0, Math.min(P.dur ? P.dur - 5000 : 1e12, P.seekTo + step * 1000));
     P.osd(true); clearTimeout(P.seekT);
-    P.seekT = setTimeout(function () {
-      var t = P.seekTo, tok = AV.tok;
-      function fin() { if (tok === AV.tok) { P.pos = t; P.seekTo = null; P.paint(); } }
-      try { webapis.avplay.seekTo(Math.floor(t), fin, function () { if (tok === AV.tok) { P.seekTo = null; toast('Seeking does not work in this video'); } }); } catch (e) { P.seekTo = null; }
-    }, 600);
+    P.seekT = setTimeout(P.hop, 600);
+  },
+  /* Straight to a place, without waiting for more presses */
+  jump: function (ms) {
+    if (P.live() || !AV.ready) return;
+    clearTimeout(P.seekT); P.seekTo = Math.max(0, Math.min(P.dur ? P.dur - 5000 : 1e12, ms)); P.seekN = 0; P.hop();
+  },
+  /* A jump that is still busy must not undo a newer one. */
+  hop: function () {
+    var t = P.seekTo, tok = AV.tok; if (t === null) return;
+    function mine() { return tok === AV.tok && P.seekTo === t; }
+    function fin() { if (mine()) { P.pos = t; P.seekTo = null; P.paint(); Skip.tick(); } }
+    try { webapis.avplay.seekTo(Math.floor(t), fin, function () { if (mine()) { P.seekTo = null; toast('Seeking does not work in this video'); } }); } catch (e) { P.seekTo = null; }
   },
   btns: function () {
     var b = [];
     if (!P.live()) b.push([P.paused ? 'Play' : 'Pause', P.toggle]);
-    if (!P.live() && P.i < P.list.length - 1) b.push(['Next episode', function () { P.go(P.i + 1); }]);
+    if (P.item.k === 'episode') {
+      if (P.i > 0) b.push(['Previous episode', function () { P.go(P.i - 1); }, 'prev']);
+      if (P.i < P.list.length - 1) b.push(['Next episode', function () { P.go(P.i + 1); }, 'next']);
+      b = b.concat(Skip.btns());
+    }
     b.push(['Audio', function () { P.trackMenu('AUDIO'); }], ['Subtitles', function () { P.trackMenu('TEXT'); }], ['Picture size', P.aspectMenu]);
     if (P.item.k !== 'episode') b.push([Favs.has(P.item) ? 'Remove favourite' : 'Favourite', function () { Favs.toggle(P.item); P.osd(true); }]);
     return b;
@@ -173,11 +186,11 @@ var P = {
   },
   osd: function (on) {
     clearTimeout(P.osdT); $('osd').classList.toggle('on', on);
-    if (!on) { P.btn = -1; return; }
+    if (!on) { P.btn = -1; return Skip.tick(); }
     P.paint(); P.osdT = setTimeout(function () { if (!P.paused && !Modal.on) P.osd(false); }, 5000);
   },
   paint: function () {
-    if (!P.item) return;
+    if (!P.item) return; $('skip').classList.toggle('foc', !!Skip.kind && P.btn < 0);
     var it = P.item, f = 0; $('osd').classList.toggle('pz', P.paused); Purr.seat('ocat', P.paused);
     $('otitle').textContent = it.k === 'episode' ? it.sname : (it.k === 'live' && it.num ? it.num + '  ' : '') + it.name;
     if (P.live()) {
@@ -197,7 +210,9 @@ var P = {
     if (P.btn >= bs.length) P.btn = bs.length - 1;
     /* Only when something changed: a button that is replaced between pressing and letting go of the mouse misses the click. */
     var key = bs.map(function (b) { return b[0]; }).join('|') + P.btn; if (key === bx.key) return; bx.key = key; bx.innerHTML = '';
-    bs.forEach(function (b, i) { var d = el('btn' + (i === P.btn ? ' foc' : ''), b[0]); d.onclick = b[1]; bx.appendChild(d); });
+    bs.forEach(function (b, i) { var d = el('btn' + (i === P.btn ? ' foc' : '')); add(d, b[2] && icon(b[2]), document.createTextNode(b[0])); d.onclick = b[1]; bx.appendChild(d); });
+    /* Wide letters in some themes: make the row fit. */
+    bx.style.zoom = 1; if (bx.scrollWidth > bx.clientWidth) bx.style.zoom = Math.max(0.6, bx.clientWidth / (bx.scrollWidth + 4));
   },
   digit: function (n) {
     if (!P.live()) return;
@@ -208,6 +223,8 @@ var P = {
       if (hit >= 0) P.go(hit); else toast('Channel ' + want + ' is not in this list');
     }, 1500);
   },
+  /* Down starts at Pause, or at Skip intro when you still have to press that yourself */
+  first: function () { var b = P.btns(), i; if (Skip.used !== P.item.id) for (i = 0; i < b.length; i++) if (b[i][1] === Skip.jump) return i; return 0; },
   key: function (k) {
     var vis = $('osd').classList.contains('on'), live = P.live();
     if (k === 'back' || k === 'stop') { if (k === 'back' && vis && !P.paused && AV.ready) return P.osd(false); return P.close(); }
@@ -220,6 +237,7 @@ var P = {
     if (k === 'ff') return P.seek(30);
     if (k === 'yellow' && P.item.k !== 'episode') { Favs.toggle(P.item); return P.osd(true); }
     if (/^\d$/.test(k)) return P.digit(k);
+    if (k === 'ok' && P.btn < 0 && Skip.kind && !P.paused) return Skip.go();
     if (vis && P.btn >= 0) {
       if (k === 'left') P.btn = Math.max(0, P.btn - 1);
       else if (k === 'right') P.btn = Math.min(P.btns().length - 1, P.btn + 1);
@@ -237,7 +255,7 @@ var P = {
     if (k === 'left') return P.seek(-10);
     if (k === 'right') return P.seek(10);
     if (k === 'ok') return P.toggle();
-    if (k === 'down' || k === 'up') P.btn = 0;
+    if (k === 'down' || k === 'up') P.btn = P.first();
     P.osd(true);
   }
 };

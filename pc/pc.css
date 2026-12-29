@@ -18,3 +18,15 @@ html.pc,.pc body{width:100vw;height:100vh}
 .pc #modal{padding-top:var(--dy)}
 .pc #pmsg{left:calc(50% - 500px);top:calc(var(--dy) + 270px)}
 .pc #hint{right:calc(var(--dx) + 44px);bottom:calc(var(--dy) + 10px)}
+/* Volume slider */
+.pc #otitle,.pc #osub{padding-right:470px}
+.vol{position:absolute;right:48px;top:32px;height:48px;white-space:nowrap}
+.vol .vi{display:inline-block;width:40px;height:40px;padding:2px;vertical-align:middle;cursor:pointer;filter:drop-shadow(0 0 3px #000)}
+.vol .vt{position:relative;display:inline-block;width:220px;height:12px;margin:0 20px 0 16px;vertical-align:middle;border-radius:6px;background:var(--sf2);cursor:pointer}
+.vol .vt:before{content:'';position:absolute;left:-10px;right:-10px;top:-18px;bottom:-18px}
+.vol .vf{position:relative;height:12px;border-radius:6px;background:var(--c1);pointer-events:none}
+.vol .vf:after{content:'';position:absolute;right:-12px;top:-6px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 0 5px rgba(0,0,0,.7)}
+.vol .vp{display:inline-block;width:76px;text-align:right;vertical-align:middle;font-size:26px}
+.vol.off .vi{opacity:.45}
+.pc #skip:not(.foc):hover{background:var(--sf2)}
+.pc #skip{bottom:410px}

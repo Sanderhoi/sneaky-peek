@@ -414,7 +414,8 @@ var SETTINGS = [
   { id: 'pl', name: 'Playback', ic: 'play', fn: function (i) {
     var ts = Store.get('fmt', 'ts') === 'ts', pic = ['Automatic', 'Original with bars', 'Fill the screen'];
     setRows([{ name: 'Live TV format', val: ts ? 'TS (standard)' : 'HLS', fn: function () { Store.set('fmt', ts ? 'm3u8' : 'ts'); again(); } },
-      { name: 'Picture size', val: pic[Store.get('aspect', 0)], fn: function () { Store.set('aspect', (Store.get('aspect', 0) + 1) % 3); again(); } }], i);
+      { name: 'Picture size', val: pic[Store.get('aspect', 0)], fn: function () { Store.set('aspect', (Store.get('aspect', 0) + 1) % 3); again(); } },
+      { name: 'Set unknown intros yourself', val: Store.get('selfintro', 1) ? 'On' : 'Off', fn: function () { Store.set('selfintro', Store.get('selfintro', 1) ? 0 : 1); again(); } }], i);
   } },
   { id: 'da', name: 'Account data', ic: 'grid', fn: function (i) {
     var u = Api.info || {}, exp = +u.exp_date;

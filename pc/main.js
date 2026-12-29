@@ -15,6 +15,8 @@ function place() {
   if (!win || win.isDestroyed() || ui.isDestroyed()) return;
   /* The app is made for 1920 x 1080. It fills the whole window and is scaled so that 16:9 just fits; pc.css divides the room that is left. */
   const n = win.getContentBounds(), o = ui.getBounds();
+  /* With a screen scale such as 125% rounding leaves one black line under the title bar. */
+  if (s16() && !win.isFullScreen() && !win.isMaximized()) { n.y--; n.height++; }
   if (n.x !== o.x || n.y !== o.y || n.width !== o.width || n.height !== o.height) ui.setBounds(n);
   ui.webContents.setZoomFactor(Math.max(0.25, Math.min(n.width / 1920, n.height / 1080)));
 }
@@ -39,7 +41,8 @@ function start() {
 
   /* Providers do not allow apps by name. Only this window, that shows nothing but our own page, may read their answers. */
   session.defaultSession.webRequest.onHeadersReceived((d, cb) => {
-    const h = d.responseHeaders || {}; if (!Object.keys(h).some(k => k.toLowerCase() === 'access-control-allow-origin')) h['Access-Control-Allow-Origin'] = ['*']; cb({ responseHeaders: h });
+    const h = d.responseHeaders || {}; if (/^https:\/\/api\.introdb\.app\//.test(d.url)) for (const k of Object.keys(h)) if (k.toLowerCase() === 'access-control-allow-origin') delete h[k]; /* only names its own site */
+    if (!Object.keys(h).some(k => k.toLowerCase() === 'access-control-allow-origin')) h['Access-Control-Allow-Origin'] = ['*']; cb({ responseHeaders: h });
   });
   session.defaultSession.setPermissionRequestHandler((w, p, cb) => cb(false));
   const c = ui.webContents; c.setWindowOpenHandler(() => ({ action: 'deny' })); c.on('will-navigate', e => e.preventDefault()); c.on('did-finish-load', place);

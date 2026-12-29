@@ -9,6 +9,7 @@ Een snelle IPTV-app voor Samsung-tv's en Windows-pc's, met live tv, films en ser
 - Begin op de tv en kijk verder op de pc, met je eigen gratis opslag
 - Zoeken door alles tegelijk, ook als je een typefout maakt
 - 40 thema's, en je kunt er zelf een maken van een film of serie
+- Intro's overslaan met één knop, en aan het einde meteen door naar de volgende aflevering
 - Tv-gids, ondertiteling, audiokeuze en zappen met de afstandsbediening
 
 > **Er zitten geen zenders, films of series in deze app.** Je hebt een eigen IPTV-aanbieder nodig die je een serverlink, gebruikersnaam en wachtwoord geeft (Xtream Codes). Gebruik een aanbieder die de rechten heeft voor wat hij uitzendt.
@@ -92,8 +93,8 @@ Meer hulp bij de installatie staat in de [vragenlijst van Apps2Samsung](https://
 
 ## Privacy
 
-Zonder opslag blijven je gegevens op je tv of pc en gaan ze alleen naar je eigen IPTV-aanbieder. Koppel je een eigen Firebase, dan staan ze ook daar, in een project dat alleen van jou is. Je IPTV-logins zijn daar versleuteld. Maak je een thema van een serie zonder achtergrondfoto, dan zoekt de app op de naam van die serie bij [TVmaze](https://www.tvmaze.com). Op het apparaat zelf staat je IPTV-wachtwoord onversleuteld in de gegevens van de app.
+Zonder opslag blijven je gebruikers, logins, favorieten en kijkgeschiedenis op je tv of pc. Je inloggegevens gaan alleen naar je eigen IPTV-aanbieder. Koppel je een eigen Firebase, dan staan ze ook daar, in een project dat alleen van jou is. Je IPTV-logins zijn daar versleuteld. Maak je een thema van een serie zonder achtergrondfoto, dan zoekt de app op de naam van die serie bij [TVmaze](https://www.tvmaze.com). Start je een aflevering, dan zoekt de app de introtijden op: de naam van de serie gaat naar TVmaze, en het nummer van de serie, het seizoen en de aflevering gaan naar [TheIntroDB](https://theintrodb.org) en soms [IntroDB](https://introdb.app). Je login of gebruikersnaam gaat daar niet heen. Op het apparaat zelf staat je IPTV-wachtwoord onversleuteld in de gegevens van de app.
 
 ## Over dit project
 
-Dit is een hobbyproject en hoort niet bij Samsung, Apps2Samsung of TVmaze. De lettertypes in `app/fonts` hebben hun eigen licentie, die ernaast staat. De pc-versie speelt video af met [mpv](https://mpv.io), een los programma onder de GPL. Hoe je de pc-versie zelf bouwt, staat in [pc/LEESMIJ.md](pc/LEESMIJ.md).
+Dit is een hobbyproject en hoort niet bij Samsung, Apps2Samsung, TVmaze, TheIntroDB of IntroDB. De lettertypes in `app/fonts` hebben hun eigen licentie, die ernaast staat. De pc-versie speelt video af met [mpv](https://mpv.io), een los programma onder de GPL. Hoe je de pc-versie zelf bouwt, staat in [pc/LEESMIJ.md](pc/LEESMIJ.md).

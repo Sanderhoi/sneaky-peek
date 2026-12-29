@@ -2,8 +2,18 @@
 (function () {
   function vol(d) {
     var v = Store.get('vol', 100), m = Store.get('mute', 0); if (d === 'mute') { m = m ? 0 : 1; Store.set('mute', m); } else if (d) { v = Math.max(0, Math.min(100, v + d)); Store.set('vol', v); Store.set('mute', m = 0); }
-    PC.av('volume', m ? 0 : v); if (d) toast(m ? 'Sound off' : 'Volume ' + v + '%');
+    PC.av('volume', m ? 0 : v); level(m ? 0 : v); if (d) toast(m ? 'Sound off' : 'Volume ' + v + '%');
   }
+  /* The volume slider at the top right of the buttons: click or drag; the speaker switches the sound off and on. */
+  var vb = el('vol'), sp = icon('sound', 'vi'), tr = el('vt'), fl = el('vf'), pc = el('vp'), drag = false; add(vb, sp, add(tr, fl), pc); $('osd').appendChild(vb);
+  function level(v) { fl.style.width = v + '%'; pc.textContent = v ? v + '%' : 'Off'; vb.classList.toggle('off', !v); }
+  function slide(e) { var r = tr.getBoundingClientRect(), v = Math.round(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * 100); if (v !== Store.get('vol', 100) || Store.get('mute', 0)) { Store.set('vol', v); Store.set('mute', 0); vol(0); } }
+  sp.onclick = function () { vol('mute'); };
+  tr.addEventListener('mousedown', function (e) { if (e.button) return; e.preventDefault(); drag = true; slide(e); });
+  document.addEventListener('mousemove', function (e) { if (!drag) return; if (!(e.buttons & 1)) { drag = false; return; } slide(e); P.osd(true); });
+  /* Letting go beside the slider must not count as a click on the film. */
+  document.addEventListener('mouseup', function () { if (!drag) return; drag = false; dragged = Date.now(); });
+  var dragged = 0;
   vol(0);
 
   /* A back button for the mouse */
@@ -61,6 +71,7 @@
     if (e.target.id === 'obar' || e.target.id === 'ofill') {
       if (P.live() || !P.dur || !AV.ready) return; var r = $('obar').getBoundingClientRect(); P.seekN = 0; P.seekTo = P.dur * Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)); return P.seek(0);
     }
+    if (Date.now() - dragged < 300 || e.composedPath().indexOf($('skip')) >= 0) return;
     if (e.composedPath().indexOf($('osd')) >= 0) return; /* also when the button was replaced meanwhile */ if (one) { clearTimeout(one); one = 0; return PC.full(); }
     one = setTimeout(function () { one = 0; if (!P.on) return; if (P.live()) P.osd(!$('osd').classList.contains('on')); else P.toggle(); }, 260);
   });
