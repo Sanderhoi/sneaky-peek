@@ -9,9 +9,9 @@ Download: [SneakyPeek-android.apk](https://github.com/Sanderhoi/sneaky-peek/raw/
 ## Installeren met een usb-stick
 
 1. Zet `SneakyPeek-android.apk` op een usb-stick en steek die in de tv.
-2. Installeer op de tv een bestandsbeheerder uit de Play Store, bijvoorbeeld **File Commander** of **X-plore**.
-3. Open daarmee de usb-stick en kies `SneakyPeek-android.apk`.
-4. De tv vraagt of deze app onbekende apps mag installeren. Kies **Instellingen**, zet de bestandsbeheerder aan en ga terug.
+2. Open de usb-stick met de bestandsverkenner van de tv zelf, als die er een heeft. Misschien kan het daar al mee. Kun je de stick of het bestand daar niet openen, installeer dan een bestandsbeheerder uit de Play Store, bijvoorbeeld **File Commander** of **X-plore**, en gebruik die.
+3. Kies `SneakyPeek-android.apk`.
+4. De tv kan vragen of deze app onbekende apps mag installeren. Kies **Instellingen**, zet de app aan waarmee je het bestand opent en ga terug.
 5. Kies **Installeren**. Waarschuwt Play Protect, dan komt dat doordat de app niet uit de Play Store komt. Kies **Meer informatie** en dan **Toch installeren**.
 6. Sneaky Peek staat daarna bij de apps op het beginscherm.
 
