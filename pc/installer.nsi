@@ -60,6 +60,18 @@ Section
   WriteRegDWORD HKCU "${KEY}" "NoRepair" 1
 SectionEnd
 
+; Bijgewerkt vanuit de app zelf (/S): daarna de app weer openen, ook als het niet lukte
+Function .onInstSuccess
+  ${If} ${Silent}
+    Exec '"$INSTDIR\SneakyPeek.exe"'
+  ${EndIf}
+FunctionEnd
+Function .onInstFailed
+  ${If} ${Silent}
+    Exec '"$INSTDIR\SneakyPeek.exe"'
+  ${EndIf}
+FunctionEnd
+
 Section "Uninstall"
   !insertmacro SLUIT
   Delete "$SMPROGRAMS\SneakyPeek.lnk"

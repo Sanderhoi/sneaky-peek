@@ -48,5 +48,7 @@ Vul daarna de gegevens van je IPTV-aanbieder in. Alles werkt verder [zoals op de
 
 ## Bijwerken of verwijderen
 
-- **Bijwerken:** download het bestand opnieuw en installeer het eroverheen. Je gebruikers en favorieten blijven staan.
+- **Bijwerken:** is er een nieuwe versie, dan staat **Update** bovenaan bij *Settings*. Eén klik op **Update to Sneaky Peek …** downloadt en installeert hem, en daarna opent de app zichzelf weer. Is er niets nieuws, dan zie je geen knop.
+- **Geen knop, maar wel een nieuwe versie?** Download het bestand dan opnieuw en installeer het eroverheen. Dat is ook nodig als je versie 2.2.0 al op 29 december 2026 vóór 15.30 uur had gedownload: die eerste uitgave had de knop nog niet.
+- Bij bijwerken blijven je gebruikers en favorieten staan.
 - **Verwijderen:** ga in Windows naar *Instellingen > Apps* en verwijder **Sneaky Peek**. Je gegevens blijven dan nog op de pc staan. Wil je die ook weg hebben, kies dan eerst in de app *Settings > Users* en verwijder je gebruikers.

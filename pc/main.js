@@ -1,14 +1,14 @@
 /* Sneaky Peek for Windows. Two windows on top of each other: below, the normal window with the video in it (mpv);
    on top, without a frame and see-through, the same app as on the TV. */
 const { app, BaseWindow, BrowserWindow, ipcMain, session, powerSaveBlocker, screen, Menu } = require('electron');
-const path = require('path'), fs = require('fs'), url = require('url'), Mpv = require('./mpv');
+const path = require('path'), fs = require('fs'), url = require('url'), Mpv = require('./mpv'), Update = require('./update');
 const TEST = !app.isPackaged && process.env.SNEAKY_TEST;
 if (process.env.SNEAKY_DATA && !app.isPackaged) app.setPath('userData', process.env.SNEAKY_DATA);
 if (!app.requestSingleInstanceLock()) app.quit();
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 app.commandLine.appendSwitch('disable-features', 'CalculateNativeWinOcclusion');
 Menu.setApplicationMenu(null);
-let win, ui, mpv, block = null, leaving = false, done = false;
+let win, ui, mpv, upd, renew = false, block = null, leaving = false, done = false;
 const keep = () => path.join(app.getPath('userData'), 'window.json'), page = url.pathToFileURL(path.join(__dirname, 'app', 'index.html')).href;
 
 function place() {
@@ -39,6 +39,8 @@ function start() {
   mpv = new Mpv({ dir: path.join(process.resourcesPath, 'mpv'), agent, extra: TEST ? (process.env.SNEAKY_MPV || '').split(' ').filter(Boolean) : [], on: (what, x) => { if (what === 'up' || what === 'gone') glass(); if (!ui.isDestroyed()) ui.webContents.send('av', what, x); },
     wid: () => { const h = win.getNativeWindowHandle(); return String(h.length >= 8 ? h.readBigUInt64LE(0) : h.readUInt32LE(0)); } });
 
+  upd = new Update({ repo: require('./package.json').update, test: TEST && process.env.SNEAKY_UPDATE, on: s => { if (!ui.isDestroyed()) ui.webContents.send('update', s); } });
+
   /* Providers do not allow apps by name. Only this window, that shows nothing but our own page, may read their answers. */
   session.defaultSession.webRequest.onHeadersReceived((d, cb) => {
     const h = d.responseHeaders || {}; if (/^https:\/\/api\.introdb\.app\//.test(d.url)) for (const k of Object.keys(h)) if (k.toLowerCase() === 'access-control-allow-origin') delete h[k]; /* only names its own site */
@@ -68,7 +70,7 @@ function close() { if (leaving) return; leaving = true; ui.webContents.send('clo
 function bye() {
   if (done) return; done = true;
   try { if (!win.isFullScreen()) fs.writeFileSync(keep(), JSON.stringify({ b: win.isMaximized() ? win.getNormalBounds() : win.getContentBounds(), max: win.isMaximized() })); } catch (e) {}
-  mpv.quit(); ui.webContents.session.flushStorageData(); setTimeout(() => app.exit(0), 900); win.hide(); ui.hide();
+  mpv.quit(); ui.webContents.session.flushStorageData(); setTimeout(async () => { if (renew && !await upd.run()) app.relaunch(); app.exit(0); }, 900); win.hide(); ui.hide();
 }
 const own = e => e.senderFrame && e.senderFrame.url.split('#')[0] === page;
 ipcMain.handle('av', async (e, what, ...a) => {
@@ -77,6 +79,10 @@ ipcMain.handle('av', async (e, what, ...a) => {
   try { return { ok: await mpv[what](...a) }; } catch (x) { return { bad: String(x.message || x) }; }
 });
 ipcMain.on('full', (e, on) => { if (own(e)) full(on); }); ipcMain.on('quit', e => { if (own(e)) close(); }); ipcMain.on('bye', e => { if (own(e)) bye(); });
+ipcMain.on('update', (e, what) => {
+  if (!own(e) || !upd) return; if (what === 'state') { if (upd.s) e.sender.send('update', upd.s); }
+  else if (what === 'get') upd.get(); else if (what === 'run' && upd.s && upd.s.st === 'ready' && !leaving) { renew = true; close(); }
+});
 ipcMain.on('awake', (e, on) => { if (!own(e)) return; if (block !== null) { powerSaveBlocker.stop(block); block = null; } if (on) block = powerSaveBlocker.start('prevent-display-sleep'); });
 app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
 app.on('window-all-closed', () => app.quit());

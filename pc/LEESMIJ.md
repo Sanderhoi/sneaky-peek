@@ -8,3 +8,5 @@ De pc-versie gebruikt de tv-app uit `../app`, in een venster van Electron. De vi
 2. Voer in deze map `npm install` uit.
 3. Voer `../bouwen/mpv.sh` uit. Dat haalt de videospeler mpv op. De gebruikte versie en de broncode daarvan staan in `mpv/LICENTIE.txt`.
 4. Voer `./maak.sh <map>` uit. Het installatieprogramma komt in die map.
+
+De app zoekt nieuwe versies bij het GitHub-project dat bij `update` in `package.json` staat. Maak je een eigen variant, haal die regel dan weg of vul je eigen project in.

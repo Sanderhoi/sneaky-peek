@@ -5,6 +5,11 @@ on:
     branches: [main]
     paths: ['releases/**', '.github/workflows/release.yml', 'bouwen/release.sh']
   workflow_dispatch:
+    inputs:
+      vervang:
+        description: Downloads van een bestaande versie opnieuw bouwen en vervangen
+        type: boolean
+        default: false
 permissions:
   contents: write
 concurrency: release
@@ -22,3 +27,4 @@ jobs:
         run: bouwen/release.sh
         env:
           GH_TOKEN: ${{ github.token }}
+          VERVANG: ${{ inputs.vervang }}

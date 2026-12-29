@@ -15,7 +15,12 @@ if ! gh release view v2.0.2 > /dev/null 2>&1; then
   gh release create v2.0.2 "$O"/oud/* --target "$OUD" --title "Sneaky Peek 2.0.2" --notes-file releases/2.0.2.md --latest=false
 fi
 
-if gh release view "v$V" > /dev/null 2>&1; then echo "Release v$V bestaat al"; exit 0; fi
+# Bestaat de release al, dan alleen verder als er bij het starten om vervangen is gevraagd.
+ER=; if gh release view "v$V" > /dev/null 2>&1; then ER=1; [ "$VERVANG" = true ] || { echo "Release v$V bestaat al"; exit 0; }; fi
 bouwen/tv.sh "$O/nieuw"
 bouwen/mpv.sh; (cd pc && npm ci --no-audit --no-fund && ./maak.sh "$O/nieuw"); mv "$O/nieuw/SneakyPeek-pc-$V.exe" "$O/nieuw/SneakyPeek-pc.exe"
+if [ -n "$ER" ]; then
+  git push -f origin "HEAD:refs/tags/v$V"
+  gh release upload "v$V" "$O"/nieuw/SneakyPeek* --clobber; gh release edit "v$V" --notes-file "releases/$V.md"; exit 0
+fi
 gh release create "v$V" "$O"/nieuw/SneakyPeek* --target "$(git rev-parse HEAD)" --title "Sneaky Peek $V" --notes-file "releases/$V.md" --latest
