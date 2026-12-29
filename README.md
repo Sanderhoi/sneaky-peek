@@ -19,7 +19,7 @@ Een snelle IPTV-app voor Samsung-tv's, Android TV en Windows-pc's, met live tv, 
 | | Download | Uitleg |
 |---|---|---|
 | **Samsung-tv** | [SneakyPeek.wgt](https://github.com/Sanderhoi/sneaky-peek/releases/latest/download/SneakyPeek.wgt) | [Installeren op de tv](#installeren) |
-| **Android TV of Google TV** (proefversie) | [SneakyPeek-android.apk](https://github.com/Sanderhoi/sneaky-peek/releases/download/v2.2.0/SneakyPeek-android.apk) | [Installeren op Android TV](https://github.com/Sanderhoi/sneaky-peek/blob/main/docs/installeren-android-tv.md) |
+| **Android TV of Google TV** (proefversie) | [SneakyPeek-android.apk](https://github.com/Sanderhoi/sneaky-peek/raw/main/download/SneakyPeek-android.apk) | [Installeren op Android TV](https://github.com/Sanderhoi/sneaky-peek/blob/main/docs/installeren-android-tv.md) |
 | **Windows-pc** | [SneakyPeek-pc.exe](https://github.com/Sanderhoi/sneaky-peek/releases/latest/download/SneakyPeek-pc.exe) | [Installeren op de pc](docs/installeren-pc.md) |
 | **Tv en pc gelijk** | niets extra's nodig | [Je eigen opslag maken](docs/gelijk-op-tv-en-pc.md) |
 | **De app leren kennen** | | [Zo werkt de app](docs/handleiding.md) |
@@ -30,7 +30,7 @@ Een snelle IPTV-app voor Samsung-tv's, Android TV en Windows-pc's, met live tv, 
 
 De tv-app met alle uitleg erbij is er ook [als zip](https://github.com/Sanderhoi/sneaky-peek/releases/latest/download/SneakyPeek.zip).
 
-Alle versies, met wat er nieuw is, staan bij [Releases](https://github.com/Sanderhoi/sneaky-peek/releases). De links hierboven geven altijd de nieuwste.
+Alle versies, met wat er nieuw is, staan bij [Releases](https://github.com/Sanderhoi/sneaky-peek/releases). De links hierboven geven altijd de nieuwste. De Android TV-app staat niet bij de releases, maar in de map [download](https://github.com/Sanderhoi/sneaky-peek/tree/main/download).
 
 ## Wat heb je nodig voor de tv?
 

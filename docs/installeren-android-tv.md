@@ -6,7 +6,7 @@ Voor tv's met Android TV of Google TV (onder andere veel modellen van Philips, S
 
 > **Dit is een proefversie.** Hij is getest op een nagemaakte Android TV (Android 9) op de computer, met nagemaakte zenders en films. Op een echte tv is hij nog niet geprobeerd. Werkt er iets niet, laat dan bij [Issues](https://github.com/Sanderhoi/sneaky-peek/issues) weten welk model tv je hebt en wat er gebeurt.
 
-Download: [SneakyPeek-android.apk](https://github.com/Sanderhoi/sneaky-peek/releases/download/v2.2.0/SneakyPeek-android.apk)
+Download: [SneakyPeek-android.apk](https://github.com/Sanderhoi/sneaky-peek/raw/main/download/SneakyPeek-android.apk)
 
 ## Installeren met een usb-stick
 
