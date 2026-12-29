@@ -4,8 +4,6 @@ Voor tv's met Android TV of Google TV (onder andere veel modellen van Philips, S
 
 > **Philips:** niet elke Philips-tv heeft Android. Staat de **Google Play Store** op de tv, dan zit je goed. Modellen met Titan OS of Saphi kunnen deze app niet installeren. Daarvoor is een los kastje of een stick met Google TV een oplossing.
 
-> **Dit is een proefversie.** Hij is getest op een nagemaakte Android TV (Android 9) op de computer, met nagemaakte zenders en films. Op een echte tv is hij nog niet geprobeerd. Werkt er iets niet, laat dan bij [Issues](https://github.com/Sanderhoi/sneaky-peek/issues) weten welk model tv je hebt en wat er gebeurt.
-
 Download: [SneakyPeek-android.apk](https://github.com/Sanderhoi/sneaky-peek/raw/main/download/SneakyPeek-android.apk)
 
 ## Installeren met een usb-stick
@@ -38,3 +36,5 @@ Installeer het nieuwe bestand over de oude app heen. Verwijder de oude app niet,
 | *App niet geïnstalleerd* | Er staat al een versie op die met een andere sleutel is gemaakt. Verwijder die eerst. Je gegevens in de app gaan dan verloren. |
 | Het scherm is leeg of ziet er vreemd uit | Werk **Android System WebView** bij in de Play Store. |
 | Een zender blijft zwart | Zet *Settings > Playback > Live TV format* op **HLS**. |
+
+Kom je er niet uit, meld het dan bij [Issues](https://github.com/Sanderhoi/sneaky-peek/issues), met het model van je tv en wat er gebeurt.

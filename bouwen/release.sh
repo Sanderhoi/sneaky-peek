@@ -19,6 +19,8 @@ fi
 ER=; if gh release view "v$V" > /dev/null 2>&1; then ER=1; [ "$VERVANG" = true ] || { echo "Release v$V bestaat al"; exit 0; }; fi
 bouwen/tv.sh "$O/nieuw"
 bouwen/mpv.sh; (cd pc && npm ci --no-audit --no-fund && ./maak.sh "$O/nieuw"); mv "$O/nieuw/SneakyPeek-pc-$V.exe" "$O/nieuw/SneakyPeek-pc.exe"
+# De Android TV-app is vooraf gebouwd, want de sleutel staat niet op GitHub. Alleen meenemen als hij bij deze versie hoort.
+if [ "$V" = "$(cat download/android-versie.txt)" ]; then cp download/SneakyPeek-android.apk "$O/nieuw/"; else echo "::warning::download/SneakyPeek-android.apk is niet van versie $V en gaat niet mee"; fi
 if [ -n "$ER" ]; then
   git push -f origin "HEAD:refs/tags/v$V"
   gh release upload "v$V" "$O"/nieuw/SneakyPeek* --clobber; gh release edit "v$V" --notes-file "releases/$V.md"; exit 0
