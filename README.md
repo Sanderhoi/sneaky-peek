@@ -1,6 +1,6 @@
 # Sneaky Peek
 
-Een snelle IPTV-app voor Samsung-tv's en Windows-pc's, met live tv, films en series.
+Een snelle IPTV-app voor Samsung-tv's, Android TV en Windows-pc's, met live tv, films en series.
 
 ![Het beginscherm van Sneaky Peek](docs/afbeeldingen/beginscherm.jpg)
 
@@ -19,11 +19,14 @@ Een snelle IPTV-app voor Samsung-tv's en Windows-pc's, met live tv, films en ser
 | | Download | Uitleg |
 |---|---|---|
 | **Samsung-tv** | [SneakyPeek.wgt](https://github.com/Sanderhoi/sneaky-peek/releases/latest/download/SneakyPeek.wgt) | [Installeren op de tv](#installeren) |
+| **Android TV of Google TV** (proefversie) | [SneakyPeek-android.apk](https://github.com/Sanderhoi/sneaky-peek/releases/download/v2.2.0/SneakyPeek-android.apk) | [Installeren op Android TV](https://github.com/Sanderhoi/sneaky-peek/blob/main/docs/installeren-android-tv.md) |
 | **Windows-pc** | [SneakyPeek-pc.exe](https://github.com/Sanderhoi/sneaky-peek/releases/latest/download/SneakyPeek-pc.exe) | [Installeren op de pc](docs/installeren-pc.md) |
 | **Tv en pc gelijk** | niets extra's nodig | [Je eigen opslag maken](docs/gelijk-op-tv-en-pc.md) |
 | **De app leren kennen** | | [Zo werkt de app](docs/handleiding.md) |
 
 ![Een film kijken op een Windows-pc](docs/afbeeldingen/pc-kijken.jpg)
+
+> **De Android TV-versie is een proefversie.** Hij is alleen getest op een nagemaakte Android TV op de computer, nog niet op een echte tv. Werkt er iets niet, laat het dan weten bij [Issues](https://github.com/Sanderhoi/sneaky-peek/issues).
 
 De tv-app met alle uitleg erbij is er ook [als zip](https://github.com/Sanderhoi/sneaky-peek/releases/latest/download/SneakyPeek.zip).
 
@@ -37,7 +40,7 @@ Alle versies, met wat er nieuw is, staan bij [Releases](https://github.com/Sande
 
 ## Installeren
 
-Deze stappen zijn voor de tv. Voor de pc is er een [eigen uitleg](docs/installeren-pc.md).
+Deze stappen zijn voor een Samsung-tv. Heb je Android TV of Google TV, volg dan [deze uitleg](https://github.com/Sanderhoi/sneaky-peek/blob/main/docs/installeren-android-tv.md). Voor de pc is er een [eigen uitleg](docs/installeren-pc.md).
 
 De app staat niet in de Samsung-winkel. Je zet hem erop met [Apps2Samsung](https://github.com/Apps2Samsung/Apps2Samsung), een gratis programma van andere makers.
 
@@ -97,4 +100,4 @@ Zonder opslag blijven je gebruikers, logins, favorieten en kijkgeschiedenis op j
 
 ## Over dit project
 
-Dit is een hobbyproject en hoort niet bij Samsung, Apps2Samsung, TVmaze, TheIntroDB of IntroDB. De lettertypes in `app/fonts` hebben hun eigen licentie, die ernaast staat. De pc-versie speelt video af met [mpv](https://mpv.io), een los programma onder de GPL. Hoe je de pc-versie zelf bouwt, staat in [pc/LEESMIJ.md](pc/LEESMIJ.md).
+Dit is een hobbyproject en hoort niet bij Samsung, Apps2Samsung, TVmaze, TheIntroDB of IntroDB. De lettertypes in `app/fonts` hebben hun eigen licentie, die ernaast staat. De pc-versie speelt video af met [mpv](https://mpv.io), een los programma onder de GPL. Hoe je de pc-versie zelf bouwt, staat in [pc/LEESMIJ.md](pc/LEESMIJ.md). De Android TV-versie speelt video af met [Media3 ExoPlayer](https://github.com/androidx/media) (Apache 2.0) en de [FFmpeg-uitbreiding van Jellyfin](https://github.com/jellyfin/jellyfin-androidx-media) (GPL 3.0).

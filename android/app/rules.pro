@@ -1,0 +1,2 @@
+-keepclassmembers class * { @android.webkit.JavascriptInterface <methods>; }
+-keep class androidx.media3.decoder.ffmpeg.** { *; }

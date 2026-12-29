@@ -9,3 +9,10 @@ pc/app
 pc/dist
 pc/icon.ico
 pc/mpv/*.exe
+android/build-app
+android/.gradle
+android/**/build
+android/local.properties
+*.jks
+*.keystore
+uit-*

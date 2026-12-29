@@ -1,0 +1,33 @@
+plugins { id 'com.android.application' }
+/* The version is the one of the TV app: 2.2.0 becomes 20200 */
+def ver = (file('../../app/config.xml').text =~ /<widget[^>]* version="([^"]+)"/)[0][1]
+def nums = ver.tokenize('.')*.toInteger()
+def media3 = '1.9.0'
+android {
+  namespace 'app.sneakypeek.tv'
+  compileSdk 36
+  defaultConfig {
+    applicationId 'app.sneakypeek.tv'
+    minSdk 23
+    targetSdk 34
+    versionName ver
+    versionCode nums[0] * 10000 + nums[1] * 100 + nums[2]
+    ndk { abiFilters 'armeabi-v7a', 'arm64-v8a', 'x86_64', 'x86' }
+  }
+  /* The key is not in the project. Without it you get an app signed with a test key. */
+  signingConfigs { own { if (System.getenv('SNEAKY_KEY')) { storeFile file(System.getenv('SNEAKY_KEY')); storePassword System.getenv('SNEAKY_KEY_PASS'); keyAlias 'sneakypeek'; keyPassword System.getenv('SNEAKY_KEY_PASS') } } }
+  buildTypes { release { minifyEnabled true; proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'rules.pro'; signingConfig System.getenv('SNEAKY_KEY') ? signingConfigs.own : signingConfigs.debug } }
+  compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+  sourceSets { main { assets.srcDirs = ['../build-app'] } }
+  /* These are packed already */
+  androidResources { noCompress 'png', 'jpg', 'mp3', 'woff2' }
+  packaging { jniLibs { useLegacyPackaging true } }
+  lint { checkReleaseBuilds false }
+}
+dependencies {
+  implementation "androidx.media3:media3-exoplayer:$media3"
+  implementation "androidx.media3:media3-exoplayer-hls:$media3"
+  implementation "androidx.media3:media3-ui:$media3"
+  /* Sound that many TVs cannot decode themselves: DTS, AC3, E-AC3, MP2 */
+  implementation "org.jellyfin.media3:media3-ffmpeg-decoder:$media3+1"
+}
