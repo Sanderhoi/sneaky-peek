@@ -1,8 +1,10 @@
 /* Only in the PC version, after the rest: mouse, extra keys, volume and full screen. */
 (function () {
+  /* Since 2.2.1 the slider is the one in the mixer of Windows, that counts differently. Changed once, so it sounds as loud as before. */
+  if (!Store.get('volw', 0)) { Store.set('vol', Math.round(100 * Math.pow(Store.get('vol', 100) / 100, 3)) || (Store.get('vol', 100) ? 1 : 0)); Store.set('volw', 1); }
   function vol(d) {
     var v = Store.get('vol', 100), m = Store.get('mute', 0); if (d === 'mute') { m = m ? 0 : 1; Store.set('mute', m); } else if (d) { v = Math.max(0, Math.min(100, v + d)); Store.set('vol', v); Store.set('mute', m = 0); }
-    PC.av('volume', m ? 0 : v); level(m ? 0 : v); if (d) toast(m ? 'Sound off' : 'Volume ' + v + '%');
+    PC.av('volume', v, m); level(m ? 0 : v); if (d) toast(m ? 'Sound off' : 'Volume ' + v + '%');
   }
   /* The volume slider at the top right of the buttons: click or drag; the speaker switches the sound off and on. */
   var vb = el('vol'), sp = icon('sound', 'vi'), tr = el('vt'), fl = el('vf'), pc = el('vp'), drag = false; add(vb, sp, add(tr, fl), pc); $('osd').appendChild(vb);
@@ -14,6 +16,7 @@
   /* Letting go beside the slider must not count as a click on the film. */
   document.addEventListener('mouseup', function () { if (!drag) return; drag = false; dragged = Date.now(); });
   var dragged = 0;
+  PC.on(function (what, x) { if (what !== 'volume' || drag) return; Store.set('vol', x.v); Store.set('mute', x.m ? 1 : 0); level(x.m ? 0 : x.v); });
   vol(0);
 
   /* A back button for the mouse */
