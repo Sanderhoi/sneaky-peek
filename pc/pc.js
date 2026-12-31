@@ -26,3 +26,37 @@ var webapis = (function () {
   };
 })();
 var tizen = { application: { getCurrentApplication: function () { return { exit: function () { PC.quit(); } }; } }, tvinputdevice: { registerKey: function () {} } };
+
+/* On Windows the sounds of the app go through the video player too (see mpv/geluid.lua), because Windows gives every program that makes sound a slider of its own.
+   These two stand in for the ones of the browser and do just what sfx.js and users.js ask of them. */
+if (PC.snd) (function () {
+  var RATE = 48000, n = 0;
+  /* two channels, 16 bits */
+  function pcm(l, r, g) { var o = new Int16Array(l.length * 2), i, j, x; for (i = j = 0; i < l.length; i++) { x = l[i] * g; o[j++] = 32767 * Math.max(-1, Math.min(1, x)); x = r[i] * g; o[j++] = 32767 * Math.max(-1, Math.min(1, x)); } return o.buffer; }
+  function Ctx() { this.state = 'running'; this.sampleRate = RATE; this.destination = {}; }
+  Ctx.prototype = {
+    suspend: function () {}, resume: function () {},
+    createGain: function () { return { gain: { value: 1 }, connect: function () {} }; },
+    createBuffer: function (c, len) { var d = new Float32Array(len); return { id: 'k' + ++n, d: d, sent: {}, getChannelData: function () { return d; } }; },
+    createBufferSource: function () {
+      var s = { buffer: null, connect: function (g) { s.g = g; }, start: function () {
+        var b = s.buffer, v = s.g.gain.value, id = b.id + '-' + Math.round(v * 100);
+        (b.sent[id] = b.sent[id] || PC.snd('keep', id, pcm(b.d, b.d, v))).then(function () { PC.snd('play', id); });
+      } }; return s;
+    }
+  };
+  window.AudioContext = window.webkitAudioContext = Ctx;
+  function Tune(src) { this.id = src.replace(/^.*\//, '').replace(/\.mp3$/, ''); this.l = {}; this.v = 1; this.on = false; }
+  Tune.prototype = {
+    addEventListener: function (k, f) { this.l[k] = f; }, removeAttribute: function () {}, load: function () {},
+    play: function () {
+      var t = this, id = t.id; t.on = true;
+      return PC.snd('has', id).then(function (h) {
+        return h || PC.snd('tune', id).then(function (b) { return new OfflineAudioContext(2, 1, RATE).decodeAudioData(b.buffer); }).then(function (a) { return PC.snd('keep', id, pcm(a.getChannelData(0), a.getChannelData(a.numberOfChannels > 1 ? 1 : 0), 1)); });
+      }).then(function () { return t.on && PC.snd('play', id); }).then(function (ok) { var f = t.l[ok ? 'playing' : 'error']; if (f) f(); if (!t.on) PC.snd('stop', id); });
+    },
+    pause: function () { if (this.on) { this.on = false; if (this.v === 1) PC.snd('stop', this.id); } /* after a fade it is silent by itself */ },
+    get volume() { return this.v; }, set volume(x) { if (this.v === 1 && x < 1) PC.snd('fade', this.id); this.v = x; }
+  };
+  window.Audio = Tune;
+})();

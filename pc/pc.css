@@ -30,3 +30,7 @@ html.pc,.pc body{width:100vw;height:100vh}
 .vol.off .vi{opacity:.45}
 .pc #skip:not(.foc):hover{background:var(--sf2)}
 .pc #skip{bottom:410px}
+/* Update button on the home screen, in the second colour so that it stands out */
+.pc #home .pill.up:not(.foc){background:var(--c2);color:var(--on2);border-color:transparent}
+.pc #home .pill.up:not(.foc) .tx{text-shadow:none}
+.pc #home .pill.up:not(.foc):hover{filter:brightness(1.12)}

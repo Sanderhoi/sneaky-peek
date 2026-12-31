@@ -38,7 +38,7 @@ Vul daarna de gegevens van je IPTV-aanbieder in. Alles werkt verder [zoals op de
 | Dubbelklikken tijdens het kijken, `F` of `F11` | volledig scherm aan of uit |
 | Klikken op de tijdbalk | naar dat moment |
 | Klikken op *Skip intro* of *Next episode* | intro overslaan of naar de volgende aflevering |
-| De volumeschuif rechtsboven in de balk | harder of zachter; klik op de luidspreker voor geluid uit of aan. Het is dezelfde schuif als die van Sneaky Peek in de volumemixer van Windows |
+| De volumeschuif rechtsboven in de balk | harder of zachter; klik op de luidspreker voor geluid uit of aan. Het is dezelfde schuif als die van Sneaky Peek in de volumemixer van Windows, ook voor de menugeluidjes |
 | Scrollen | door een lijst; tijdens het kijken harder of zachter |
 | `+`, `-` en `M` | harder, zachter en geluid uit |
 | Spatie | pauze of verder |
@@ -48,7 +48,7 @@ Vul daarna de gegevens van je IPTV-aanbieder in. Alles werkt verder [zoals op de
 
 ## Bijwerken of verwijderen
 
-- **Bijwerken:** is er een nieuwe versie, dan staat **Update** bovenaan bij *Settings*. Eén klik op **Update to Sneaky Peek …** downloadt en installeert hem, en daarna opent de app zichzelf weer. Is er niets nieuws, dan zie je geen knop.
+- **Bijwerken:** is er een nieuwe versie, dan staat de knop **Update** op het beginscherm, links van je profiel, en bovenaan bij *Settings*. Eén klik downloadt en installeert hem, en daarna opent de app zichzelf weer. Is er niets nieuws, dan zie je geen knop.
 - **Geen knop, maar wel een nieuwe versie?** Download het bestand dan opnieuw en installeer het eroverheen. Dat is ook nodig als je versie 2.2.0 al op 29 december 2026 vóór 15.30 uur had gedownload: die eerste uitgave had de knop nog niet.
 - Bij bijwerken blijven je gebruikers en favorieten staan.
 - **Verwijderen:** ga in Windows naar *Instellingen > Apps* en verwijder **Sneaky Peek**. Je gegevens blijven dan nog op de pc staan. Wil je die ook weg hebben, kies dan eerst in de app *Settings > Users* en verwijder je gebruikers.

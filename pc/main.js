@@ -3,6 +3,8 @@
 const { app, BaseWindow, BrowserWindow, ipcMain, session, powerSaveBlocker, screen, Menu } = require('electron');
 const path = require('path'), fs = require('fs'), url = require('url'), Mpv = require('./mpv'), Update = require('./update');
 const TEST = !app.isPackaged && process.env.SNEAKY_TEST;
+/* On Windows all sound comes from mpv, so that the volume mixer shows one slider for the whole app. */
+const LUA = process.platform === 'win32' ? path.join(process.resourcesPath, 'mpv', 'geluid.lua') : TEST && process.env.SNEAKY_LUA || '';
 if (process.env.SNEAKY_DATA && !app.isPackaged) app.setPath('userData', process.env.SNEAKY_DATA);
 if (!app.requestSingleInstanceLock()) app.quit();
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
@@ -35,8 +37,8 @@ function start() {
   win = new BaseWindow({ ...b, useContentSize: true, minWidth: 660, minHeight: 400, backgroundColor: '#000000', title: 'Sneaky Peek', icon: path.join(__dirname, 'icon.png') });
   if (s16()) win.setAspectRatio(16 / 9);
   ui = new BrowserWindow({ parent: win, width: 640, height: 360, show: false, frame: false, transparent: true, backgroundColor: '#00000000', hasShadow: false, resizable: false, movable: false, minimizable: false, maximizable: false, skipTaskbar: true, thickFrame: false, title: 'Sneaky Peek',
-    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true, backgroundThrottling: false, spellcheck: false } });
-  mpv = new Mpv({ dir: path.join(process.resourcesPath, 'mpv'), agent, extra: TEST ? (process.env.SNEAKY_MPV || '').split(' ').filter(Boolean) : [], on: (what, x) => { if (what === 'up' || what === 'gone') glass(); if (!ui.isDestroyed()) ui.webContents.send('av', what, x); },
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true, backgroundThrottling: false, spellcheck: false, additionalArguments: LUA ? ['--sneaky-snd'] : [] } });
+  mpv = new Mpv({ dir: path.join(process.resourcesPath, 'mpv'), agent, lua: LUA, extra: TEST ? (process.env.SNEAKY_MPV || '').split(' ').filter(Boolean) : [], on: (what, x) => { if (what === 'up' || what === 'gone') glass(); if (!ui.isDestroyed()) ui.webContents.send('av', what, x); },
     wid: () => { const h = win.getNativeWindowHandle(); return String(h.length >= 8 ? h.readBigUInt64LE(0) : h.readUInt32LE(0)); } });
 
   upd = new Update({ repo: require('./package.json').update, test: TEST && process.env.SNEAKY_UPDATE, on: s => { if (!ui.isDestroyed()) ui.webContents.send('update', s); } });
@@ -51,7 +53,7 @@ function start() {
   c.on('render-process-gone', () => { if (!leaving) { mpv.stop(); c.reload(); } });
   c.on('before-input-event', (e, k) => { if (k.type === 'keyDown' && (k.key === 'F11' || (k.alt && k.key === 'Enter'))) { e.preventDefault(); full(); } else if ((k.control || k.meta) && /^[-+=0rw]$/i.test(k.key)) e.preventDefault(); });
   c.loadURL(page);
-  ui.once('ready-to-show', () => { place(); ui.show(); ui.focus(); if (TEST) app.emit('sneaky-ready'); setTimeout(() => mpv.start().catch(() => {}), 1500); });
+  ui.once('ready-to-show', () => { place(); ui.show(); ui.focus(); if (TEST) app.emit('sneaky-ready'); setTimeout(() => mpv.start().catch(() => {}), LUA ? 0 : 1500); });
   if (max) win.maximize();
   for (const e of ['resize', 'resized', 'move', 'moved', 'maximize', 'unmaximize', 'restore', 'enter-full-screen', 'leave-full-screen']) win.on(e, () => { place(); setTimeout(place, 60); });
   for (const e of ['restore', 'maximize', 'unmaximize', 'enter-full-screen', 'leave-full-screen']) win.on(e, () => { glass(); setTimeout(glass, 60); });
@@ -77,6 +79,18 @@ ipcMain.handle('av', async (e, what, ...a) => {
   if (!own(e)) return;
   if (!['open', 'stop', 'pause', 'seek', 'track', 'subs', 'fit', 'lift', 'volume'].includes(what)) return;
   try { return { ok: await mpv[what](...a) }; } catch (x) { return { bad: String(x.message || x) }; }
+});
+/* Sounds of the app: samples made by our own page, by name. */
+const sdir = () => path.join(app.getPath('userData'), 'sounds'), kept = new Set(), name = id => typeof id === 'string' && /^[a-z0-9-]{1,40}$/.test(id);
+ipcMain.handle('snd', async (e, what, id, pcm) => {
+  if (!own(e) || !LUA || !name(id)) return; const file = path.join(sdir(), id + '.pcm');
+  try {
+    if (what === 'tune') { const b = await fs.promises.readFile(path.join(__dirname, 'app', 'start', id + '.mp3')); return new Uint8Array(b); }
+    if (what === 'has') return kept.has(id);
+    if (what === 'keep' && pcm instanceof ArrayBuffer && pcm.byteLength < 4e6) { await fs.promises.mkdir(sdir(), { recursive: true }); await fs.promises.writeFile(file, Buffer.from(pcm)); kept.add(id); return true; }
+    if (what === 'play' && !kept.has(id)) return false;
+    if (['play', 'stop', 'fade'].includes(what)) { await mpv.sound(what, id, file); return true; }
+  } catch (x) { return false; }
 });
 ipcMain.on('full', (e, on) => { if (own(e)) full(on); }); ipcMain.on('quit', e => { if (own(e)) close(); }); ipcMain.on('bye', e => { if (own(e)) bye(); });
 ipcMain.on('update', (e, what) => {

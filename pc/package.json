@@ -1,5 +1,5 @@
 {
-  "name": "sneakypeek-app", "productName": "SneakyPeek", "version": "2.2.1", "description": "Sneaky Peek for Windows", "main": "main.js", "author": "Sneaky Peek", "license": "MIT", "private": true, "update": "Sanderhoi/sneaky-peek",
+  "name": "sneakypeek-app", "productName": "SneakyPeek", "version": "2.2.2", "description": "Sneaky Peek for Windows", "main": "main.js", "author": "Sneaky Peek", "license": "MIT", "private": true, "update": "Sanderhoi/sneaky-peek",
   "devDependencies": { "electron-builder": "26.18.0", "resedit": "1.7.2" },
   "build": {
     "appId": "nl.sneakypeek.app", "electronVersion": "45.8.2", "asar": true, "files": ["main.js", "mpv.js", "update.js", "preload.js", "icon.png", "app/**"], "extraResources": [{ "from": "mpv", "to": "mpv" }],
